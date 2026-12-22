@@ -1,0 +1,6 @@
+<div class="legend" id="legend"></div>
+    <details class="keybox" id="keybox"><summary>브이월드 인증키</summary>
+      <form id="keyform"><input id="vkey" autocomplete="off" spellcheck="false" placeholder="브이월드 인증키 붙여넣기" aria-label="브이월드 인증키"><button>적용</button></form>
+      <p>vworld.kr 회원가입 → 오픈API → 인증키 발급(무료). 서비스 URL은 <b>http://localhost</b>로 적고, 이 폴더의 <b>실행.command</b>로 여세요. 키는 이 브라우저에만 저장되니, 발표용 컴퓨터에서는 한 번 더 넣어야 합니다.</p>
+    </details>
+    <div id="imgmsg" role="status"></div>

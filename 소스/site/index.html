@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고속도로 사고 지도 데모</title>
+<meta name="claude:search" content="전국 고속도로 교통사고를 실제 지형이 솟은 3D 지도 위에 점으로 찍고 1km 구간별 다발 지점을 보여주는 데모 대시보드. 연도, 날씨, 시간대, 노선, 사고원인으로 걸러 보고 다발 구간을 눌러 상세를 확인한다. 음영 기복도 위로 노란 고속도로와 날씨별 색 점, 비·눈·안개 애니메이션이 얹힌 3D 지형 지도.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mute:light-dark(#5d6570,#9aa3ad);--line:light-dark(#e3e6ea,#262c35);--land:light-dark(#f1f3f5,#171c23);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--sea:light-dark(#cee0f0,#0c131e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-top:10px solid var(--red);padding:22px 0 14px}
+header h1{font-size:clamp(28px,4.4vw,48px);font-weight:800;max-width:22ch}
+header p{margin:10px 0 0;color:var(--mute);max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.kpi{border-left:6px solid var(--blue);padding:4px 12px}
+.kpi:nth-child(2){border-color:var(--red)}.kpi:nth-child(3){border-color:var(--amber)}.kpi:nth-child(4){border-color:var(--green)}
+.kpi b{display:block;font-size:clamp(22px,3vw,32px);font-weight:800}
+.kpi span{color:var(--mute);font-size:14px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="wrap">
+  <h1 id="headline">고속도로 사고가 가장 잦은 1km를 찾는 지도</h1>
+  <p id="sub">한국도로공사 고속도로 사고 4,458건(2023~2025)을 노선 × 이정 1km 구간으로 묶었습니다. 날씨를 하나 고르면 지도에 그 날씨가 내립니다. 필터를 바꾸면 지도·다발 구간·그래프가 함께 바뀝니다.</p>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:8px}
+#map{position:relative;height:min(74vh,700px);min-height:440px;background:linear-gradient(180deg,light-dark(#8fb8e6,#060b14) 0%,light-dark(#cfe2f3,#0c1626) 30%,var(--sea) 52%);border:2px solid var(--ink);border-radius:4px;overflow:hidden;touch-action:none}
+#map canvas{outline:none}
+#map.navmode{background:linear-gradient(180deg,#bcd6ee 0%,#e3edf5 16%,#b7d1ea 17%)}
+.mapbar{position:absolute;top:10px;left:10px;z-index:2;display:flex;flex-wrap:wrap;gap:6px}
+.mapbar button{min-height:40px;padding:6px 12px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
+.mapbar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{position:absolute;bottom:8px;left:10px;right:10px;z-index:3;font-size:12px;color:var(--ink);opacity:.75;pointer-events:none;text-shadow:0 0 4px var(--bg)}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.wx{position:absolute;top:10px;right:10px;z-index:3;padding:6px 10px;border-radius:6px;background:color-mix(in srgb,var(--bg) 85%,transparent);font-size:13px;font-weight:600;pointer-events:none}
+.wx:empty{display:none}
+@media(max-width:600px){.wx{top:auto;bottom:8px;right:8px}}
+.mapbar .go{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nv{position:absolute;inset:0;z-index:4;pointer-events:none;font-family:Figtree,"Apple SD Gothic Neo",system-ui,sans-serif}
+.nv[hidden]{display:none}
+.nv-head{position:absolute;top:58px;left:10px;width:min(360px,calc(100% - 20px));display:grid;gap:0;box-shadow:0 8px 24px rgb(0 0 0/.3);border-radius:10px;overflow:hidden}
+.nv-main{display:flex;gap:12px;align-items:center;background:#1f6b45;color:#fff;padding:10px 14px}
+.nv-main.warn{background:#c81e17}.nv-main.rest{background:#1d4fb8}
+.nv-main i{font-style:normal;width:48px;height:48px;flex:none;border:3px solid #fff;border-radius:10px;display:grid;place-items:center;font-size:24px;font-weight:800}
+.nv-main b{display:block;font-size:clamp(30px,5vw,44px);font-weight:800;line-height:1}
+.nv-main span{display:block;font-size:16px;font-weight:700;margin-top:4px}
+.nv-next{background:#154d32;color:#dff3e6;padding:6px 14px;font-size:14px;font-weight:600}
+.nv-next:empty{display:none}
+.nv-left{position:absolute;left:10px;top:calc(58px + 130px);display:grid;gap:8px;justify-items:start}
+.nv-speed{width:84px;height:84px;border-radius:50%;background:#fff;border:8px solid #d6221b;display:grid;place-items:center;align-content:center;box-shadow:0 4px 12px rgb(0 0 0/.25)}
+.nv-speed b{font-size:32px;font-weight:800;line-height:1;color:#111}.nv-speed small{font-size:11px;font-weight:700;color:#444}
+.nv-lanes{display:flex;gap:3px;background:#1b1f26;border-radius:8px;padding:6px 8px}
+.nv-lanes span{width:22px;height:30px;display:grid;place-items:center;color:#9aa3ad;font-size:18px;font-weight:800;border-right:1px dashed #555}
+.nv-lanes span:last-child{border-right:0}.nv-lanes span.tr{color:#ffb400}
+.nv-lanes em{font-style:normal;color:#ddd;font-size:11px;align-self:end;margin-left:4px}
+.nv-card{position:absolute;right:10px;top:58px;width:min(300px,45%);background:#fff;color:#111;border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0/.3);padding:12px 14px;font-size:14px}
+.nv-card:empty{display:none}
+.nv-card h4{margin:0 0 4px;font-size:16px;font-weight:800}.nv-card .k{color:#c81e17;font-weight:800}
+.nv-card ul{margin:6px 0 0;padding-left:1.1em}.nv-card li{margin:2px 0}
+.nv-card .lbl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#0d2a6b;border-radius:4px;padding:1px 6px;margin-bottom:6px}
+.nv-bottom{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;color:#111;border-radius:10px;padding:8px 8px 8px 14px;box-shadow:0 6px 18px rgb(0 0 0/.25);pointer-events:auto}
+.nv-time{font-size:14px;font-weight:600}.nv-time b{font-size:17px}.nv-time .due{color:#c81e17}
+.nv-ctl{display:flex;gap:6px}
+.nv-ctl button{min-height:42px;border:0;border-radius:8px;background:#1d4fb8;color:#fff;font-weight:700;padding:4px 14px;cursor:pointer}
+.nv-ctl button[aria-pressed=true]{background:#0d2a6b}
+.nv-ctl #navstop,.nv-ctl #nvTer[aria-pressed=false]{background:#e8ebef;color:#111}.nv-ctl #nvTer{background:#1f6b45}
+@media(max-width:600px){.nv-head{top:96px}.nv-left{top:calc(96px + 118px)}.nv-lanes{display:none}.nv-speed{width:60px;height:60px;border-width:6px}.nv-speed b{font-size:22px}.nv-card{top:auto;bottom:132px;right:10px;width:calc(100% - 20px);max-height:96px;overflow:hidden;font-size:13px;padding:8px 10px}.nv-card h4{font-size:14px}.nv-main b{font-size:28px}.nv-main i{width:40px;height:40px}.nv-bottom{flex-wrap:wrap;padding:8px}.nv-time{font-size:12.5px;flex:1 1 100%}.nv-ctl{flex:1 1 100%}.nv-ctl button{flex:1;white-space:nowrap}}
+.deck-tooltip{font:13px/1.4 Figtree,system-ui,sans-serif!important;border-radius:6px;padding:8px 10px!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+aside{display:flex;flex-direction:column;gap:14px}
+.f h3{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 12px;border:2px solid var(--line);background:transparent;border-radius:999px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+select{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}
+.reset{align-self:flex-start;border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;min-height:40px;padding:0}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}#map{height:64vh}}
+</style>
+<section class="wrap main">
+  <div>
+    <div id="map" role="img" aria-label="전국 고속도로 사고 다발 구간 3D 지도">
+      <canvas id="fx" aria-hidden="true"></canvas>
+      <div class="mapbar"><button id="v3d" aria-pressed="true">3D</button><button id="vtop" aria-pressed="false">평면</button><button id="vfx" aria-pressed="true">날씨 효과</button><button id="vex">지형 ×3</button><button id="vhome">전국 보기</button><button id="vdrive" class="go">▶ 주행 모드</button></div>
+      <div class="nv" id="nav" hidden>
+        <div class="nv-head"><div class="nv-main" id="nvMain"><i id="nvIco">!</i><div><b id="nvDist"></b><span id="nvWhat"></span></div></div><div class="nv-next" id="nvNext"></div></div>
+        <div class="nv-left"><div class="nv-speed"><b id="nvSpd">80</b><small>화물차</small></div><div class="nv-lanes" id="nvLanes"></div></div>
+        <div class="nv-card" id="nvCard"></div>
+        <div class="nv-bottom"><div class="nv-time" id="nvTime"></div><div class="nv-ctl"><button id="nvTer" aria-pressed="true">지형 켬</button><button id="nvFast">속도 ×5</button><button id="navstop">안내 종료</button></div></div>
+      </div>
+      <div class="wx" id="wx"></div>
+      <div class="hint" id="hint">지형 높이 3배 과장 · 드래그로 이동, 오른쪽 드래그(휴대폰은 두 손가락)로 회전·기울이기 · 점에 올리면 사고 정보 · 노선을 고르고 ▶ 주행 모드(내비 화면)</div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside>
+    <div class="f"><h3>연도</h3><div class="chips" id="f-year"></div></div>
+    <div class="f"><h3>날씨</h3><div class="chips" id="f-weather"></div></div>
+    <div class="f"><h3>시간대</h3><div class="row2"><select id="f-h0" aria-label="시작 시각"></select><select id="f-h1" aria-label="끝 시각"></select></div></div>
+    <div class="f row2">
+      <div><h3>노선</h3><select id="f-route"></select></div>
+      <div><h3>사고원인</h3><select id="f-cause"></select></div>
+    </div>
+    <div class="f"><h3>화물차 단서</h3><div class="chips"><button class="chip" id="f-load" aria-pressed="false">적재불량 사고만</button></div></div>
+    <button class="reset" id="reset">필터 모두 지우기</button>
+  </aside>
+</section>
+
+<style>
+.hot{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.hot h2,.charts h2{font-size:24px;font-weight:800;margin-bottom:10px}
+ol.top{list-style:none;margin:0;padding:0;counter-reset:t}
+ol.top li{counter-increment:t}
+ol.top button{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:48px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+ol.top button::before{content:counter(t);font-weight:800;color:var(--red);font-size:18px}
+ol.top button[aria-current=true]{background:light-dark(#fff1f0,#2a1514)}
+ol.top b{font-weight:800;font-size:18px}
+ol.top small{display:block;color:var(--mute);font-size:13px}
+.detail{border:2px solid var(--ink);border-radius:4px;padding:16px}
+.detail h3{font-size:22px;font-weight:800}
+.detail p{color:var(--mute);margin:6px 0 12px}
+.list{max-height:260px;overflow:auto;font-size:14px;border-top:1px solid var(--line)}
+.list div{display:grid;grid-template-columns:7.5em 3.2em minmax(0,1fr) 4em;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+@media(max-width:900px){.hot{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap hot">
+  <div>
+    <h2>사고 다발 1km 구간</h2>
+    <ol class="top" id="top"></ol>
+  </div>
+  <div class="detail" id="detail"><h3>구간을 고르세요</h3><p>왼쪽 목록이나 지도의 빨간 원을 누르면 그 구간의 날씨·시간대·사고 목록이 여기에 나옵니다.</p></div>
+</section>
+
+<style>
+.osh{margin-top:36px;background:light-dark(#0d2a6b,#0b1a3d);color:#fff;padding:28px 0 32px}
+.osh h2{font-size:clamp(24px,3vw,32px);font-weight:800;max-width:30ch}
+.osh>.wrap>p{color:#c9d6f2;max-width:72ch;margin:8px 0 18px}
+.risks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.risk{background:#fff;color:#111;border-radius:8px;padding:14px 16px;border-top:6px solid var(--amber)}
+.risk.top{border-top-color:var(--red)}
+.risk h3{font-size:18px;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.risk h3 em{font-style:normal;color:#c81e17}
+.risk .src{font-size:13px;color:#5d6570;margin:2px 0 8px}
+.risk ul{margin:0;padding-left:1.1em;font-size:14.5px}
+.risk li{margin:3px 0}
+.risk .who{font-size:13px;margin-top:8px;color:#0d2a6b;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:16px}
+.fact{border:2px solid #4b66a8;border-radius:8px;padding:14px 16px}
+.fact h3{font-size:17px;font-weight:800;margin-bottom:6px}
+.fact p{margin:4px 0;font-size:14.5px;color:#e3eaf8}
+.fact a{color:#ffd166}
+.oshd{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.oshd h4{margin:0 0 6px;font-size:15px}
+.oshd div{font-size:14px;margin:4px 0}
+.oshd b{color:var(--red)}
+</style>
+<section class="osh" id="osh">
+  <div class="wrap">
+    <h2 id="oshh">산업안전보건 관점: 사고 원인을 운전자의 작업 위험요인으로</h2>
+    <p>고속도로의 화물차 운전은 운전자에게 일터입니다. 사고 원인을 작업 위험요인으로 묶고, 각 요인에 대해 사업주(운송사업자)와 운전자가 할 일을 정리했습니다. 숫자는 위 필터에 맞춰 바뀝니다. 요인 묶음과 예방조치 문구는 이 데모 작성자가 정리한 것이고, 법령 근거가 있는 항목만 법령명을 적었습니다.</p>
+    <div class="risks" id="risks"></div>
+    <div class="facts">
+      <div class="fact"><h3>2차 사고: 멈춘 뒤가 더 위험합니다</h3><p>한국도로공사 집계로 2021~2025년 고속도로 사망자 784명 중 138명이 2차 사고로 숨졌고, 2차 사고 치사율은 일반 사고의 약 6배입니다.</p><p>사고·고장 시: 비상등 → 갓길 정차 → 안전삼각대 → <b>가드레일 밖으로 대피</b> → 신고.</p></div>
+      <div class="fact"><h3>휴게시간은 법적 의무입니다</h3><p>화물자동차 운수사업법 개정(2021.3.1 시행)으로 화물차 운전자는 2시간 연속 운전 후 15분 이상 쉬어야 합니다. 이 자료에서 졸음 사고는 694건(16%)이고, 새벽 0~5시 사고의 29%가 졸음입니다.</p></div>
+      <div class="fact"><h3>화물차주도 산업안전보건법 안으로</h3><p>2026년 7월 입법예고된 산업안전보건법 시행령 개정안은 건설현장 화물차주 등 4개 직종을 특수형태근로종사자에 새로 넣고, 화물차주에 대한 안전보건교육 의무를 신설합니다(2027년 7월 시행 목표). 확정 여부는 확인이 필요합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.charts{margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.bars div{display:grid;grid-template-columns:7em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bars i{display:block;height:14px;background:var(--blue);border-radius:2px}
+.bars em{font-style:normal;text-align:right;color:var(--mute)}
+.hours{display:flex;align-items:flex-end;gap:2px;height:140px;border-bottom:2px solid var(--ink)}
+.hours i{flex:1;background:var(--amber);border-radius:2px 2px 0 0}
+.hours i.n{background:light-dark(#2b3440,#8a95a3)}
+.hx{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.charts p{font-size:14px;color:var(--mute);margin:8px 0 0}
+@media(max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap charts">
+  <div><h2>시간대별</h2><div class="hours" id="hours"></div><div class="hx"><span>0시</span><span>6</span><span>12</span><span>18</span><span>23시</span></div><p>회색은 야간(20~05시).</p></div>
+  <div><h2>날씨별</h2><div class="bars" id="wbars"></div></div>
+  <div><h2>사고원인별</h2><div class="bars" id="cbars"></div></div>
+</section>
+
+<style>
+footer{margin-top:40px;background:var(--ink);color:var(--bg);padding:28px 0 36px}
+footer h2{font-size:22px;font-weight:800;margin-bottom:10px}
+footer ul{margin:0;padding-left:1.1em;max-width:80ch}
+footer li{margin:4px 0}
+footer a{color:inherit}
+</style>
+<footer>
+  <div class="wrap">
+    <h2>이 데모가 보여주지 않는 것</h2>
+    <ul>
+      <li><b>사고율이 아니라 건수입니다.</b> 교통량(분모)이 아직 붙지 않아, 차가 많은 구간일수록 건수가 커집니다. 도로공사 총 주행거리(VDS 기준)를 붙이면 주행거리당 사고율로 바뀝니다.</li>
+      <li><b>화물차 구분이 없습니다.</b> 원자료에 차종 열이 없습니다. "적재불량"은 사실상 화물차 사고라서 단서로만 표시했습니다. 도로교통공단 자료로 차종을 붙일 예정입니다.</li>
+      <li>날씨는 사고 기록에 적힌 값입니다. 기상청 관측값이 아닙니다. "옅은안개(가시거리 200m 이상)"는 "안개"로 줄였습니다.</li>
+      <li>구간은 노선명 × 이정 1km이고, 방향은 합쳤습니다. 노선명이 겹친 구간("통영대전선,중부선")은 원자료 표기를 그대로 썼습니다.</li>
+      <li>안전보건 근거: <a href="https://www.wikitree.co.kr/articles/1153192">2차 사고 통계(위키트리, 한국도로공사 인용)</a> · <a href="https://medigatenews.com/stand/20886">화물차 2시간·15분 휴게(아시아경제)</a> · <a href="https://biz.sbs.co.kr/amp/article/20000321379">산안법 시행령 개정 입법예고(SBS Biz, 2026.7.8)</a> · <a href="https://www.knnews.co.kr/news/articleView.php?idxno=913011">고장 시 대피 요령(경남신문)</a>. 원인→위험요인 묶음은 작성자 분류입니다.</li>
+      <li>출처: 한국도로공사_사고 이정별 좌표 및 기상_20251231 (공공데이터포털 15164206, 이용허락범위 제한 없음). 지형: AWS Terrain Tiles(Mapzen, SRTM 등 공개 표고 자료)를 약 300m 격자로 다시 표본화했고, 높이는 기본 3배 과장입니다(버튼으로 1.5·3·5배). 경계: southkorea-maps (통계청 2018 시도·시군구, 단순화). 날씨 효과는 고른 날씨(또는 고른 구간에서 가장 많은 날씨)를 보여주는 연출이고, 실제 기상 관측이 아닙니다. 도로망·휴게소·졸음쉼터·나들목 이름·차로 수·화물차 제한속도: © OpenStreetMap 기여자(ODbL), 2026-12-21 추출. 사고 지점은 가장 가까운 고속도로 본선(500m 이내)에 맞춰 옮겨 그렸습니다(4,458건 중 4,160건). 주행 모드의 연속 운전 시간은 80km/h로 달린다고 가정한 가상 값입니다.</li>
+    </ul>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/deck.gl@9.2.5/dist.min.js"></script>
+<script src="https://unpkg.com/@loaders.gl/terrain@4.2.1/dist/dist.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('ko-KR');
+const WCOL = {'맑음':'#9aa3ad','흐림':'#5d6570','비':'#0a5cff','눈':'#00b4d8','안개':'#ffb400','강풍':'#00a05a','황사':'#b07a2a'};
+const W_ORDER = ['맑음','흐림','비','눈','안개','강풍','황사'];
+let D, R = [], GEO = {}, sel = null, mode3d = true;
+const def = () => ({years: [], weather: [], h0: 0, h1: 23, route: -1, cause: -1, load: false});
+let st = def();
+
+function boot(saved) {
+  if (saved && saved.st) st = Object.assign(def(), saved.st);
+  const j = u => fetch(u).then(r => r.json());
+  Promise.all([j('data/accidents.json'), j('data/routes.json'), j('data/hw.json'), j('data/roads.json'), j('data/poi.json'), j('data/nav.json'), j('data/tiles.json'), j('data/sido.json'), j('data/sigungu.json')]).then(([a, routes, hw, rd, poi, nav, tiles, sido, sgg]) => {
+    GEO.tiles = tiles; GEO.sido = sido; GEO.sgg = sgg;
+    const dec = (q, arr, skip) => arr.map(r => { const p = []; let x = 0, y = 0; for (let i = skip; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p.push([124 + x / q, 33 + y / q]); } return {c: r[0], t: skip > 1 ? r[1] : 0, p}; });
+    GEO.mw = dec(hw.q, hw.mw, 1).map(d => ({c: d.c & 1, t: d.c >> 1 & 1, l: d.c >> 2, p: d.p})); GEO.rd = dec(rd.q, rd.rd, 1); GEO.poi = poi; GEO.nav = nav;
+    Object.assign(GEO, {routes: routes.map(([r, pts]) => ({0: r, r, p: pts.map(q => [q[0], q[1]]), k: pts}))});
+    D = a;
+    R = a.rows.map(r => ({date: r[0], y: r[0].slice(0, 4), hour: r[1], min: r[2], route: r[3], km: r[4], lat: r[5], lon: r[6], dir: r[7], dead: r[8], inj: r[9], cause: r[10], w: a.dict.weather[r[11]]}));
+    initMap(); initFilters(); render();
+  }).catch(e => { $('sub').textContent = '데이터를 불러오지 못했습니다: ' + e.message; });
+}
+
+const rgb = v => { const p = document.createElement('div'); p.style.color = v; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+let C = {};
+function colors() { C = {ink: rgb('var(--ink)'), land: rgb('var(--land)'), mute: rgb('var(--mute)'), bg: rgb('var(--bg)')}; }
+const HOME = () => ({maxPitch: 75, longitude: 127.75, latitude: innerWidth < 600 ? 35.8 : 35.75, zoom: innerWidth < 600 ? 6.1 : 6.8, pitch: mode3d ? 52 : 0, bearing: mode3d ? -12 : 0});
+let view = null, now = null;
+function go(v, ms = 900) { view = {maxPitch: 75, ...v, transitionDuration: ms, transitionInterpolator: new deck.FlyToInterpolator()}; deck_.setProps({initialViewState: view}); }
+let deck_, theme = 'light', fxOn = true, zoomB = 0;
+let exag = 3;
+const LIGHT = new deck.LightingEffect({amb: new deck.AmbientLight({color: [255, 255, 255], intensity: 1.45}), sun: new deck.DirectionalLight({color: [255, 250, 240], intensity: 0.9, direction: [-1.2, -2.2, -1.6]})});
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+function initMap() {
+  colors(); theme = isDark() ? 'dark' : 'light';
+  view = HOME();
+  deck_ = new deck.Deck({parent: $('map'), initialViewState: view, effects: [LIGHT], controller: {touchRotate: true, dragRotate: true},
+    getTooltip: ({object, layer}) => {
+      if (!object || !layer) return null;
+      if (layer.id === 'rest') return {html: `<b>${esc(object[1])}</b><br>${object[0] ? '졸음쉼터·쉼터' : '휴게소'}`};
+      if (layer.id === 'dots') return {html: `<b>${esc(D.dict.route[object.route])} ${object.km}km</b><br>${esc(object.date)} ${String(object.hour).padStart(2, '0')}:${String(object.min).padStart(2, '0')}<br>${esc(D.dict.cause[object.cause])} · ${esc(object.w)} · 사망 ${object.dead} 부상 ${object.inj}`};
+      return null;
+    },
+    getCursor: ({isHovering}) => isHovering ? 'pointer' : 'grab', onViewStateChange: ({viewState}) => { now = viewState; const zb = viewState.zoom < 7.6 ? 0 : viewState.zoom < 9.4 ? 1 : 2; if (zb !== zoomB) { zoomB = zb; if (cur.rows && !drive) drawMap(cur.rows, cur.all, cur.top); } }, layers: []});
+  const cv = $('map').querySelector('canvas:not(#fx)'); if (cv) cv.style.zIndex = 1;
+  const setMode = m => { mode3d = m; $('v3d').setAttribute('aria-pressed', m); $('vtop').setAttribute('aria-pressed', !m); const cur = now || view; go({...cur, pitch: m ? 52 : 0, bearing: m ? -12 : 0}, 700); render(); };
+  $('v3d').onclick = () => setMode(true); $('vtop').onclick = () => setMode(false);
+  $('vfx').onclick = () => { fxOn = !fxOn; $('vfx').setAttribute('aria-pressed', fxOn); fx.set(fxKind()); };
+  $('vex').onclick = () => { exag = exag === 3 ? 5 : exag === 5 ? 1.5 : 3; $('vex').textContent = '지형 ×' + exag; $('hint').textContent = $('hint').textContent.replace(/지형 높이 [\d.]+배 과장/, `지형 높이 ${exag}배 과장`); drawMap(cur.rows, cur.all, cur.top); };
+  $('vhome').onclick = () => { stopDrive(); sel = null; go(HOME()); render(); };
+  $('vdrive').onclick = () => drive ? stopDrive() : startDrive();
+  $('navstop').onclick = () => stopDrive();
+  $('nvTer').onclick = () => { if (!drive) return; navTerrain = !navTerrain; $('nvTer').textContent = navTerrain ? '지형 켬' : '지형 끔'; $('nvTer').setAttribute('aria-pressed', navTerrain); NAVL = navLayers(drive.P[0][1], navZ()); };
+  $('nvFast').onclick = () => { if (!drive) return; drive.spd = (drive.spd + 1) % SPEEDS.length; $('nvFast').textContent = '속도 ×' + SPEEDS[drive.spd][0]; };
+  const re = () => { colors(); theme = isDark() ? 'dark' : 'light'; render(); };
+  new MutationObserver(re).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', re);
+  $('legend').innerHTML = W_ORDER.slice(0, 5).map(w => `<span><i style="background:${WCOL[w]}"></i>${w} 중 사고</span>`).join('') + '<span><i style="background:#ffb400;border-radius:2px;height:4px;vertical-align:3px"></i>고속도로(OSM) · 초록 점 휴게소 · 파란 점 졸음쉼터</span>';
+  fx.init();
+}
+function drawMap(rows, all, top) {
+  const TE = deck._TerrainExtension ? [new deck._TerrainExtension()] : [];
+  const selRows = sel ? new Set((all.find(b => b.k === sel) || {rows: []}).rows) : null;
+  const L = [
+    ...GEO.tiles.map(t => new deck.TerrainLayer({id: 'terrain-' + t.id, elevationData: `data/${t.id}.png`, texture: `data/${t.id}-${theme}.jpg`, bounds: t.b,
+      elevationDecoder: {rScaler: 256 * exag, gScaler: exag, bScaler: exag / 256, offset: -32768 * exag}, meshMaxError: 4, operation: 'terrain+draw', loaders: [loaders.TerrainLoader], loadOptions: {worker: false},
+      material: {ambient: 0.6, diffuse: 0.5, shininess: 6, specularColor: [20, 20, 20]}})),
+    new deck.GeoJsonLayer({id: 'sido', data: GEO.sido, filled: false, stroked: true, getLineColor: theme === 'dark' ? [190, 200, 210, 150] : [70, 76, 86, 150], lineWidthUnits: 'pixels', getLineWidth: 1.4, extensions: TE, updateTriggers: {getLineColor: theme}}),
+    zoomB >= 1 && new deck.GeoJsonLayer({id: 'sgg', data: GEO.sgg, filled: false, stroked: true, getLineColor: theme === 'dark' ? [190, 200, 210, 70] : [70, 76, 86, 70], lineWidthUnits: 'pixels', getLineWidth: 0.7, extensions: TE, updateTriggers: {getLineColor: theme}}),
+    new deck.PathLayer({id: 'rd', data: GEO.rd, getPath: d => d.p, getColor: d => theme === 'dark' ? [150, 160, 170, d.c ? 90 : 150] : [255, 255, 255, d.c ? 200 : 255], widthUnits: 'pixels', getWidth: d => (d.c ? 1 : 1.6) * (zoomB ? 1.6 : 1), extensions: TE, updateTriggers: {getColor: theme, getWidth: zoomB}}),
+    new deck.PathLayer({id: 'mw-case', data: GEO.mw, getPath: d => d.p, getColor: theme === 'dark' ? [0, 0, 0, 220] : [120, 80, 10, 200], widthUnits: 'pixels', getWidth: d => (d.c ? 2.2 : 4.6) * (zoomB === 2 ? 1.6 : 1), jointRounded: true, capRounded: true, extensions: TE, updateTriggers: {getColor: theme, getWidth: zoomB}}),
+    new deck.PathLayer({id: 'mw', data: GEO.mw, getPath: d => d.p, getColor: d => d.t ? [120, 120, 130, 255] : d.c ? [255, 214, 120, 255] : [255, 176, 0, 255], widthUnits: 'pixels', getWidth: d => (d.c ? 1.2 : 2.8) * (zoomB === 2 ? 1.6 : 1), jointRounded: true, capRounded: true, extensions: TE, updateTriggers: {getWidth: zoomB}}),
+    !drive && st.route >= 0 && GEO.nav[st.route] && new deck.PathLayer({id: 'mw-sel', data: [GEO.nav[st.route].p], getPath: d => d.map(q => [q[0], q[1]]), getColor: [10, 92, 255, 230], widthUnits: 'pixels', getWidth: 6, jointRounded: true, capRounded: true, extensions: TE}),
+    zoomB >= 1 && new deck.ScatterplotLayer({id: 'rest', data: GEO.poi.rest, getPosition: d => [d[2], d[3]], getFillColor: d => d[0] ? [29, 79, 184, 255] : [31, 107, 69, 255], getLineColor: [255, 255, 255, 255], stroked: true, lineWidthUnits: 'pixels', getLineWidth: 1.5, radiusUnits: 'pixels', getRadius: 5, extensions: TE, pickable: true}),
+    new deck.TextLayer({id: 'plc', data: GEO.poi.plc.filter(d => zoomB >= 1 ? true : d[0] === 0 && /(특별시|광역시|특별자치시)$/.test(d[1])), getPosition: d => [d[2], d[3]], getText: d => d[1].replace(/(특별시|광역시|특별자치시)$/, ''), characterSet: 'auto', getSize: d => d[0] ? 11 : 13, getColor: theme === 'dark' ? [230, 235, 240, 230] : [40, 45, 55, 230], fontFamily: 'Figtree, "Apple SD Gothic Neo", sans-serif', fontWeight: 700, outlineWidth: 3, outlineColor: theme === 'dark' ? [0, 0, 0, 200] : [255, 255, 255, 220], fontSettings: {sdf: true}, extensions: TE, updateTriggers: {getColor: theme}}),
+    zoomB === 2 && new deck.TextLayer({id: 'jct', data: GEO.poi.jct, getPosition: d => [d[1], d[2]], getText: d => d[0], characterSet: 'auto', getSize: 11, getColor: [31, 107, 69, 255], getPixelOffset: [0, -10], fontWeight: 700, outlineWidth: 3, outlineColor: [255, 255, 255, 230], fontSettings: {sdf: true}, extensions: TE}),
+    new deck.ScatterplotLayer({id: 'dots', data: rows, getPosition: r => [r.lon, r.lat], pickable: true, autoHighlight: true, highlightColor: [10, 92, 255, 255],
+      getFillColor: r => [...hex(WCOL[r.w] || '#888888'), selRows && !selRows.has(r) ? 90 : 235], stroked: true, getLineColor: theme === 'dark' ? [0, 0, 0, 200] : [255, 255, 255, 230], lineWidthUnits: 'pixels', getLineWidth: 0.8,
+      radiusUnits: 'pixels', getRadius: r => selRows && selRows.has(r) ? 6 : 3.4, extensions: TE, updateTriggers: {getFillColor: sel, getRadius: sel, getLineColor: theme}}),
+    new deck.TextLayer({id: 'rank', data: top.slice(0, 5).map((b, i) => ({b, t: String(i + 1)})), getPosition: d => [d.b.lon, d.b.lat], getText: d => d.t, extensions: TE,
+      getSize: 14, getColor: [255, 255, 255, 255], fontWeight: 800, fontFamily: 'Figtree, system-ui, sans-serif', background: true, getBackgroundColor: [230, 38, 31, 255], backgroundPadding: [5, 2], getPixelOffset: [0, -16], billboard: true, pickable: true,
+      onClick: ({object}) => object && pick(object.b.k, true)})
+  ];
+  deck_.setProps({layers: L});
+  if (!drive) fx.set(fxKind());
+}
+// weather effect: follows the weather filter (one chosen weather), else the selected hot spot's most common weather
+function fxKind() {
+  if (!fxOn) return null;
+  if (st.weather.length === 1) return st.weather[0];
+  const b = sel && cur.all?.find(x => x.k === sel);
+  if (b) { const c = {}; b.rows.forEach(r => c[r.w] = (c[r.w] || 0) + 1); return Object.keys(c).sort((x, y) => c[y] - c[x])[0]; }
+  return null;
+}
+const fx = (() => {
+  let cv, cx, kind = null, parts = [], raf = 0, W = 0, H = 0, t0 = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LABEL = {'비': '비 오는 중 난 사고', '눈': '눈 오는 중 난 사고', '안개': '안개 속에서 난 사고', '흐림': '흐린 날 난 사고', '맑음': '맑은 날 난 사고', '강풍': '강풍 속 사고', '황사': '황사 속 사고'};
+  function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  function seed() {
+    const n = kind === '비' ? Math.round(W * H / 2600) : kind === '눈' ? Math.round(W * H / 4200) : kind === '안개' ? 7 : kind === '흐림' ? 6 : kind === '맑음' ? 0 : 0;
+    parts = Array.from({length: n}, () => ({x: Math.random() * W, y: Math.random() * H, z: 0.4 + Math.random() * 0.6, p: Math.random() * 6.28}));
+  }
+  function frame(t) {
+    const dt = Math.min(50, t - (t0 || t)); t0 = t;
+    cx.clearRect(0, 0, W, H);
+    if (kind === '비') {
+      cx.fillStyle = 'rgba(30,50,80,0.16)'; cx.fillRect(0, 0, W, H);
+      cx.strokeStyle = 'rgba(190,215,255,0.75)'; cx.lineCap = 'round';
+      cx.beginPath();
+      for (const q of parts) { const l = 10 + 12 * q.z; cx.moveTo(q.x, q.y); cx.lineTo(q.x - l * 0.25, q.y + l); if (!reduce) { q.y += dt * 0.9 * q.z; q.x -= dt * 0.22 * q.z; if (q.y > H) { q.y = -20; q.x = Math.random() * (W + 60); } } }
+      cx.lineWidth = 1.4; cx.stroke();
+    } else if (kind === '눈') {
+      cx.fillStyle = 'rgba(200,215,235,0.14)'; cx.fillRect(0, 0, W, H);
+      cx.fillStyle = 'rgba(255,255,255,0.9)';
+      for (const q of parts) { cx.beginPath(); cx.arc(q.x, q.y, 1 + 2.2 * q.z, 0, 6.29); cx.fill(); if (!reduce) { q.y += dt * 0.05 * q.z; q.p += dt * 0.0015; q.x += Math.sin(q.p) * 0.4; if (q.y > H + 4) { q.y = -4; q.x = Math.random() * W; } } }
+    } else if (kind === '안개' || kind === '흐림' || kind === '황사') {
+      const base = kind === '안개' ? 'rgba(235,238,242,' : kind === '황사' ? 'rgba(214,180,120,' : 'rgba(90,100,112,';
+      cx.fillStyle = base + (kind === '안개' ? 0.28 : 0.14) + ')'; cx.fillRect(0, 0, W, H);
+      for (const q of parts) {
+        const r = Math.max(W, H) * (0.25 + 0.2 * q.z), g = cx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+        g.addColorStop(0, base + (kind === '안개' ? 0.45 : 0.22) + ')'); g.addColorStop(1, base + '0)');
+        cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+        if (!reduce) { q.x += dt * 0.012 * q.z; if (q.x - r > W) q.x = -r; }
+      }
+    } else if (kind === '맑음') {
+      const g = cx.createRadialGradient(W * 0.88, -H * 0.05, 0, W * 0.88, -H * 0.05, Math.max(W, H) * 0.8);
+      g.addColorStop(0, 'rgba(255,214,110,0.32)'); g.addColorStop(1, 'rgba(255,214,110,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    }
+    if (kind && !reduce && kind !== '맑음') raf = requestAnimationFrame(frame); else raf = 0;
+  }
+  return {
+    init() { cv = $('fx'); cx = cv.getContext('2d'); size(); new ResizeObserver(() => { size(); seed(); if (!raf) frame(performance.now()); }).observe(cv); },
+    set(k) {
+      if (!cv) return;
+      $('wx').textContent = k ? (LABEL[k] || k) : '';
+      if (k === kind) return;
+      kind = k; seed(); cancelAnimationFrame(raf); raf = 0; t0 = 0; frame(performance.now());
+    }
+  };
+})();
+
+function chipGroup(el, items, key) {
+  el.innerHTML = items.map(v => `<button class="chip" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const v = b.dataset.v, arr = st[key], i = arr.indexOf(v);
+    i < 0 ? arr.push(v) : arr.splice(i, 1);
+    sel = null; render();
+  });
+}
+
+function initFilters() {
+  chipGroup($('f-year'), ['2023', '2024', '2025'], 'years');
+  chipGroup($('f-weather'), W_ORDER.filter(w => D.dict.weather.includes(w)), 'weather');
+  const hs = [...Array(24).keys()].map(h => `<option value="${h}">${h}시</option>`).join('');
+  $('f-h0').innerHTML = hs; $('f-h1').innerHTML = hs;
+  const cnt = (k) => { const c = {}; R.forEach(r => c[r[k]] = (c[r[k]] || 0) + 1); return c; };
+  const rc = cnt('route'), cc = cnt('cause');
+  $('f-route').innerHTML = '<option value="-1">전체 노선</option>' + D.dict.route.map((n, i) => [n, i]).sort((a, b) => rc[b[1]] - rc[a[1]]).map(([n, i]) => `<option value="${i}">${esc(n)} (${rc[i]})</option>`).join('');
+  $('f-cause').innerHTML = '<option value="-1">전체 원인</option>' + D.dict.cause.map((n, i) => [n, i]).sort((a, b) => cc[b[1]] - cc[a[1]]).map(([n, i]) => `<option value="${i}">${esc(n)} (${cc[i]})</option>`).join('');
+  for (const [id, key] of [['f-h0', 'h0'], ['f-h1', 'h1'], ['f-route', 'route'], ['f-cause', 'cause']])
+    $(id).addEventListener('change', e => { st[key] = +e.target.value; sel = null; render(); });
+  $('f-load').addEventListener('click', () => { st.load = !st.load; sel = null; render(); });
+  $('reset').addEventListener('click', () => { st = def(); sel = null; render(); });
+  $('top').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.k, true); });
+}
+
+const LOAD = () => D.dict.cause.indexOf('적재불량');
+// 원인 → 작업 위험요인 (작성자 분류)
+const RISK = [
+  {k: 'fatigue', name: '피로·졸음', causes: ['졸음'], src: '장시간·야간 운전', who: '운송사업자(배차·운행계획) · 운전자', m: ['2시간 연속 운전 후 15분 이상 휴식 (화물자동차 운수사업법)', '새벽 운행 배차 줄이기, 장거리는 교대 운전', '출발 전 휴게소·졸음쉼터 정차 계획 세우기'], tip: '15분 휴식 권장 구간'},
+  {k: 'attn', name: '주의 분산', causes: ['주시태만'], src: '단말기 조작·피로 누적', who: '운전자 · 운송사업자', m: ['운행 중 휴대전화·배차 앱 조작 금지, 확인은 정차 중에', '피로가 쌓이면 주의도 떨어진다: 휴식과 함께 관리', '전방충돌·차로이탈 경고장치 작동 점검'], tip: '전방 주시, 단말기 조작 금지'},
+  {k: 'speed', name: '과속·운행 압박', causes: ['과속'], src: '납기·운임 압박', who: '화주 · 운송사업자 · 운전자', m: ['휴식 시간을 넣은 현실적인 납기 잡기', '속도제한장치 정상 작동 확인', '비·눈 오는 날 감속'], tip: '감속 운행'},
+  {k: 'gap', name: '차간거리 부족', causes: ['안전거리미확보'], src: '무거운 차일수록 제동거리 증가', who: '운전자', m: ['적재량이 많을수록 차간거리를 더 넓게', '정체 꼬리에서 비상등으로 뒤차에 알리기'], tip: '차간거리 확보'},
+  {k: 'load', name: '적재·결박 불량', causes: ['적재불량', '노면잡물'], src: '낙하물 → 뒤차 사고', who: '화주 · 운송사업자 · 운전자', m: ['출발 전 결박·덮개 점검, 과적 금지', '도로 위 낙하물은 피하고 즉시 신고'], tip: '적재물 결박 재점검'},
+  {k: 'vehicle', name: '차량 결함', causes: ['타이어파손', '제동장치결함', '차량기타'], src: '정비 미흡', who: '운송사업자 · 운전자', m: ['운행 전 타이어·제동장치 점검', '정비 기록 남기기'], tip: '타이어·제동 점검'},
+  {k: 'walk', name: '차 밖 보행', causes: ['무단보행'], src: '사고·고장 후 차로 위 보행', who: '운전자', m: ['안전조치 뒤 가드레일 밖으로 대피, 차로 위를 걷지 않기'], tip: '차 밖으로 나가면 가드레일 밖으로'},
+  {k: 'etc', name: '기타 운전 요인', causes: ['운전요인기타', '기타'], src: '원인 미분류', who: '—', m: ['원인 세분화가 필요한 범주 (원자료 한계)'], tip: ''}
+];
+const riskOf = c => RISK.find(r => r.causes.includes(c)) || RISK[RISK.length - 1];
+function riskCount(rows) { const c = {}; rows.forEach(r => { const k = riskOf(D.dict.cause[r.cause]).k; c[k] = (c[k] || 0) + 1; }); return c; }
+function drawRisks(rows) {
+  const c = riskCount(rows), n = rows.length || 1, d = {}; rows.forEach(r => { const k = riskOf(D.dict.cause[r.cause]).k; d[k] = (d[k] || 0) + r.dead; });
+  const order = RISK.filter(r => r.k !== 'etc').sort((a, b) => (c[b.k] || 0) - (c[a.k] || 0));
+  $('risks').innerHTML = order.map((r, i) => `<div class="risk${i < 2 && c[r.k] ? ' top' : ''}"><h3>${esc(r.name)}<em>${fmt(c[r.k] || 0)}건 · ${Math.round((c[r.k] || 0) / n * 100)}%</em></h3><div class="src">${esc(r.src)} · 원인: ${esc(r.causes.join(', '))} · 사망 ${d[r.k] || 0}명</div><ul>${r.m.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="who">해야 할 사람: ${esc(r.who)}</div></div>`).join('');
+}
+function filtered() {
+  const inH = h => st.h0 <= st.h1 ? (h >= st.h0 && h <= st.h1) : (h >= st.h0 || h <= st.h1);
+  return R.filter(r => (!st.years.length || st.years.includes(r.y)) && (!st.weather.length || st.weather.includes(r.w)) && inH(r.hour)
+    && (st.route < 0 || r.route === st.route) && (st.cause < 0 || r.cause === st.cause) && (!st.load || r.cause === LOAD()));
+}
+function bins(rows) {
+  const m = new Map();
+  rows.forEach(r => {
+    const k = r.route + ':' + Math.floor(r.km);
+    let b = m.get(k); if (!b) m.set(k, b = {k, route: r.route, km: Math.floor(r.km), rows: [], lat: 0, lon: 0});
+    b.rows.push(r); b.lat += r.lat; b.lon += r.lon;
+  });
+  const out = [...m.values()]; out.forEach(b => { b.n = b.rows.length; b.lat /= b.n; b.lon /= b.n; });
+  return out.sort((a, b) => b.n - a.n || a.k.localeCompare(b.k));
+}
+const bname = b => `${D.dict.route[b.route]} ${b.km}~${b.km + 1}km`;
+
+let cur = {rows: [], top: []};
+function render() {
+  // sync controls
+  document.querySelectorAll('#f-year .chip').forEach(b => b.setAttribute('aria-pressed', st.years.includes(b.dataset.v)));
+  document.querySelectorAll('#f-weather .chip').forEach(b => b.setAttribute('aria-pressed', st.weather.includes(b.dataset.v)));
+  $('f-h0').value = st.h0; $('f-h1').value = st.h1; $('f-route').value = st.route; $('f-cause').value = st.cause;
+  $('f-load').setAttribute('aria-pressed', st.load);
+  window.claude?.hot?.snapshot?.(() => ({st}));
+
+  const rows = filtered(), all = bins(rows), top = all.slice(0, 10);
+  cur = {rows, top, all};
+  const dead = rows.reduce((s, r) => s + r.dead, 0), inj = rows.reduce((s, r) => s + r.inj, 0);
+  const wet = rows.filter(r => r.w === '비' || r.w === '눈').length;
+  $('kpis').innerHTML = [[fmt(rows.length), '건 사고'], [fmt(dead), '명 사망'], [fmt(inj), '명 부상'], [rows.length ? Math.round(wet / rows.length * 100) + '%' : '–', '비·눈 오는 중 사고']]
+    .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  if (top[0]) $('headline').textContent = `${bname(top[0])}, ${top[0].n}건 — 조건에 맞는 사고가 가장 잦은 1km`;
+  else $('headline').textContent = '조건에 맞는 사고가 없습니다';
+
+  // map
+  if (!drive) drawMap(rows, all, top);
+
+  // top list
+  $('top').innerHTML = top.map(b => {
+    const d = b.rows.reduce((s, r) => s + r.dead, 0), w = b.rows.filter(r => r.w === '비' || r.w === '눈').length;
+    return `<li><button data-k="${b.k}" aria-current="${b.k === sel}"><span>${esc(D.dict.route[b.route])} <b>${b.km}</b>km<small>사망 ${d} · 비·눈 ${w}건</small></span><b>${b.n}건</b></button></li>`;
+  }).join('') || '<li style="color:var(--mute)">없음</li>';
+
+  // charts
+  const hc = Array(24).fill(0); rows.forEach(r => hc[r.hour]++);
+  const hm = Math.max(1, ...hc);
+  $('hours').innerHTML = hc.map((c, h) => `<i class="${h >= 20 || h <= 5 ? 'n' : ''}" style="height:${c / hm * 100}%" title="${h}시 ${c}건"></i>`).join('');
+  bars($('wbars'), rows, r => r.w, W_ORDER, w => WCOL[w]);
+  bars($('cbars'), rows, r => D.dict.cause[r.cause], null, c => c === '적재불량' ? '#e6261f' : '#0a5cff', 8);
+  detail();
+  drawRisks(rows);
+  if (drive) drive.hot = driveHot();
+}
+function bars(el, rows, f, order, col, lim) {
+  const c = {}; rows.forEach(r => { const k = f(r); c[k] = (c[k] || 0) + 1; });
+  let ks = order ? order.filter(k => c[k]) : Object.keys(c).sort((a, b) => c[b] - c[a]);
+  if (lim) ks = ks.slice(0, lim);
+  const m = Math.max(1, ...ks.map(k => c[k])), n = rows.length || 1;
+  el.innerHTML = ks.map(k => `<div><span>${esc(k)}</span><i style="width:${c[k] / m * 100}%;background:${col(k)}"></i><em>${Math.round(c[k] / n * 100)}%</em></div>`).join('') || '<p>없음</p>';
+}
+function pick(k, fly) {
+  sel = k; const b = cur.all.find(x => x.k === k);
+  if (b && fly) go({longitude: b.lon, latitude: b.lat + (mode3d ? 0.08 : 0), zoom: 8.3, pitch: mode3d ? 50 : 0, bearing: mode3d ? -14 : 0});
+  render();
+  if (fly && innerWidth < 900) $('detail').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function detail() {
+  const b = sel && cur.all.find(x => x.k === sel);
+  if (!b) { $('detail').innerHTML = '<h3>구간을 고르세요</h3><p>왼쪽 목록이나 지도의 빨간 원을 누르면 그 구간의 날씨·시간대·사고 목록이 여기에 나옵니다.</p>'; return; }
+  const rs = [...b.rows].sort((a, c) => (c.date + c.hour).localeCompare(a.date + a.hour));
+  const d = rs.reduce((s, r) => s + r.dead, 0), i = rs.reduce((s, r) => s + r.inj, 0);
+  $('detail').innerHTML = `<h3>${esc(bname(b))}</h3><p>${b.n}건 · 사망 ${d}명 · 부상 ${i}명 · 위치 ${b.lat.toFixed(4)}, ${b.lon.toFixed(4)}</p><div class="bars" id="dw"></div>
+    <div class="list">${rs.map(r => `<div><span>${esc(r.date)}</span><span>${String(r.hour).padStart(2, '0')}:${String(r.min).padStart(2, '0')}</span><span>${esc(D.dict.cause[r.cause])} · ${esc(D.dict.dir[r.dir])}방향</span><span style="color:${WCOL[r.w]}">${esc(r.w)}</span></div>`).join('')}</div>`;
+  bars($('dw'), rs, r => r.w, W_ORDER, w => WCOL[w]);
+  const rc = riskCount(rs), top = RISK.filter(r => r.k !== 'etc' && rc[r.k]).sort((a, c) => rc[c.k] - rc[a.k]).slice(0, 2);
+  const night = rs.filter(r => r.hour <= 5).length;
+  if (top.length) $('detail').insertAdjacentHTML('beforeend', `<div class="oshd"><h4>이 구간의 작업 위험요인</h4>${top.map(r => `<div><b>${esc(r.name)} ${rc[r.k]}건</b> → ${esc(r.m[0])}</div>`).join('')}${night ? `<div>새벽(0~5시) 사고 ${night}건: 야간 운행 배차·휴식 점검</div>` : ''}</div>`);
+}
+
+// ---- 내비 주행: 실제 고속도로 한쪽 방향을 따라가며 앞의 다발 구간·IC·휴게소를 안내
+let drive = null;
+// Catmull-Rom smoothing (lon, lat, then linear extra fields)
+function smooth(P, n = 4) {
+  if (P.length < 3) return P.slice();
+  const o = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    for (let k = 0; k < n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t;
+      const f = j => 0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3);
+      const q = [f(0), f(1)]; for (let j = 2; j < p1.length; j++) q.push(j === 3 ? p1[j] : p1[j] + (p2[j] - p1[j]) * t); o.push(q);
+    }
+  }
+  o.push(P[P.length - 1].slice()); return o;
+}
+let NAVL = null, navTerrain = true, DEMS = null;
+const NEX = 1.5;
+async function loadDem() {
+  if (DEMS) return DEMS;
+  DEMS = await Promise.all(GEO.tiles.map(async t => {
+    const bm = await createImageBitmap(await (await fetch(`data/${t.id}.png`)).blob());
+    const cv = new OffscreenCanvas(bm.width, bm.height), cx = cv.getContext('2d'); cx.drawImage(bm, 0, 0);
+    const d = cx.getImageData(0, 0, bm.width, bm.height).data, z = new Float32Array(bm.width * bm.height);
+    for (let i = 0; i < z.length; i++) z[i] = d[i * 4] * 256 + d[i * 4 + 1] + d[i * 4 + 2] / 256 - 32768;
+    return {b: t.b, w: bm.width, h: bm.height, z};
+  }));
+  return DEMS;
+}
+function elev(lon, lat) {
+  if (!DEMS) return 0;
+  const t = DEMS.find(t => lon >= t.b[0] && lon <= t.b[2] && lat >= t.b[1] && lat <= t.b[3]); if (!t) return 0;
+  const x = (lon - t.b[0]) / (t.b[2] - t.b[0]) * (t.w - 1), y = (t.b[3] - lat) / (t.b[3] - t.b[1]) * (t.h - 1);
+  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, g = (i, j) => t.z[Math.min(t.h - 1, j) * t.w + Math.min(t.w - 1, i)];
+  return Math.max(0, (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy);
+}
+const mpp = (lat, z) => 40075016.7 * Math.cos(lat * Math.PI / 180) / (512 * 2 ** z);
+function navLayers(lat, z) {
+  // flat, navigation-style map built from OSM roads; road widths in meters from lane counts
+  if (!GEO.mwS) GEO.mwS = GEO.mw.map(d => ({...d, p: smooth(d.p, 3), w: d.c ? 6 : d.l * 3.6 + 2.5}));
+  const m = mpp(lat, z), lw = 1.3, lanes = [];
+  GEO.mwS.forEach(d => { if (!d.c && d.l >= 2) for (let i = 1; i < d.l; i++) lanes.push({p: d.p, off: ((-d.w / 2 + 1.25 + 3.6 * i) / m) / lw}); });
+  const PSE = new deck.PathStyleExtension({dash: true, offset: true});
+  const TE = navTerrain && deck._TerrainExtension ? [new deck._TerrainExtension()] : [];
+  const L = [
+    ...(navTerrain ? GEO.tiles.map(t => new deck.TerrainLayer({id: 'n-terrain-' + t.id, elevationData: `data/${t.id}.png`, texture: `data/${t.id}-light.jpg`, bounds: t.b,
+      elevationDecoder: {rScaler: 256 * NEX, gScaler: NEX, bScaler: NEX / 256, offset: -32768 * NEX}, meshMaxError: 3, operation: 'terrain+draw', loaders: [loaders.TerrainLoader], loadOptions: {worker: false},
+      material: {ambient: 0.6, diffuse: 0.5, shininess: 6, specularColor: [20, 20, 20]}})) : [new deck.GeoJsonLayer({id: 'n-land', data: GEO.sido, filled: true, stroked: false, getFillColor: [238, 239, 233, 255]})]),
+    new deck.GeoJsonLayer({id: 'n-sgg', data: GEO.sgg, filled: false, stroked: true, getLineColor: [180, 186, 176, 120], lineWidthUnits: 'pixels', getLineWidth: 1}),
+    new deck.PathLayer({id: 'n-rd-case', data: GEO.rd, getPath: d => d.p, getColor: [205, 208, 212, 255], widthUnits: 'meters', getWidth: d => d.c ? 13 : 17, widthMinPixels: 2, capRounded: true, jointRounded: true}),
+    new deck.PathLayer({id: 'n-rd', data: GEO.rd, getPath: d => d.p, getColor: [255, 255, 255, 255], widthUnits: 'meters', getWidth: d => d.c ? 9 : 13, widthMinPixels: 1, capRounded: true, jointRounded: true}),
+    new deck.PathLayer({id: 'n-mw-case', data: GEO.mwS, getPath: d => d.p, getColor: [150, 156, 166, 255], widthUnits: 'meters', getWidth: d => d.w + 3, widthMinPixels: 2, capRounded: true, jointRounded: true}),
+    new deck.PathLayer({id: 'n-mw', data: GEO.mwS, getPath: d => d.p, getColor: d => d.t ? [196, 198, 206, 255] : [252, 252, 250, 255], widthUnits: 'meters', getWidth: d => d.w, widthMinPixels: 1, capRounded: true, jointRounded: true}),
+    new deck.PathLayer({id: 'n-lanes', data: lanes, getPath: d => d.p, getColor: [176, 182, 192, 255], widthUnits: 'pixels', getWidth: lw, getOffset: d => d.off, getDashArray: [6, 7], dashJustified: true, extensions: [PSE, ...TE]}),
+    new deck.ScatterplotLayer({id: 'dots', data: cur.rows, getPosition: r => [r.lon, r.lat], pickable: true, getFillColor: r => [...hex(WCOL[r.w] || '#888888'), 230], stroked: true, getLineColor: [255, 255, 255, 255], lineWidthUnits: 'pixels', getLineWidth: 1.5, radiusUnits: 'meters', getRadius: 5, radiusMinPixels: 4}),
+    new deck.ScatterplotLayer({id: 'rest', data: GEO.poi.rest, getPosition: d => [d[2], d[3]], getFillColor: d => d[0] ? [29, 79, 184, 255] : [31, 107, 69, 255], getLineColor: [255, 255, 255, 255], stroked: true, lineWidthUnits: 'pixels', getLineWidth: 2, radiusUnits: 'pixels', getRadius: 9, pickable: true}),
+    new deck.TextLayer({id: 'n-rest-t', data: GEO.poi.rest, getPosition: d => [d[2], d[3]], getText: d => d[1] || (d[0] ? '졸음쉼터' : '휴게소'), characterSet: 'auto', getSize: 13, getColor: [29, 60, 140, 255], getPixelOffset: [0, -18], fontWeight: 700, outlineWidth: 3, outlineColor: [255, 255, 255, 240], fontSettings: {sdf: true}}),
+    new deck.TextLayer({id: 'n-jct', data: GEO.poi.jct, getPosition: d => [d[1], d[2]], getText: d => d[0], characterSet: 'auto', getSize: 13, getColor: [31, 107, 69, 255], fontWeight: 700, outlineWidth: 3, outlineColor: [255, 255, 255, 240], fontSettings: {sdf: true}}),
+    new deck.TextLayer({id: 'n-plc', data: GEO.poi.plc, getPosition: d => [d[2], d[3]], getText: d => d[1], characterSet: 'auto', getSize: 14, getColor: [70, 74, 84, 255], fontWeight: 700, outlineWidth: 3, outlineColor: [255, 255, 255, 230], fontSettings: {sdf: true}})
+  ];
+  return L.map(l => l.id.startsWith('n-terrain') || l.id === 'n-land' || l.id === 'n-lanes' ? l : l.clone({extensions: TE}));
+}
+const reduceMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const navAt = (P, km) => { let i = drive.i || 0; while (i < P.length - 2 && P[i + 1][2] < km) i++; while (i > 0 && P[i][2] > km) i--; drive.i = i; const a = P[i], b = P[i + 1], t = Math.max(0, Math.min(1, (km - a[2]) / ((b[2] - a[2]) || 1))); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[3]]; };
+function driveHot() { return cur.all.filter(b => b.route === st.route && b.n >= 3).map(b => ({km: b.km + 0.5, b})).sort((a, c) => a.km - c.km); }
+function startDrive() {
+  if (st.route < 0 || !GEO.nav[st.route]) { const t = cur.top.find(b => GEO.nav[b.route]); if (!t) return; st.route = t.route; }
+  sel = null; render();
+  const N = GEO.nav[st.route]; if (!N || N.p.length < 2) return;
+  const SP = smooth(N.p, 6);
+  drive = {P: SP, rest: N.rest, jct: N.jct, km: SP[0][2], end: SP[SP.length - 1][2], hot: driveHot(), t0: 0, raf: 0, hop: 0, cont: 0, rested: [], i: 0, spd: 1, brg: null};
+  $('map').classList.add('navmode'); fx.set(null);
+  zoomB = 2; NAVL = navLayers(SP[0][1], navZ()); deck_.setProps({layers: NAVL}); loadDem().catch(() => {});
+  $('nav').hidden = false; $('hint').hidden = true; $('vdrive').textContent = '■ 안내 중'; $('nvFast').textContent = '속도 ×' + SPEEDS[drive.spd][0];
+  drive.raf = requestAnimationFrame(driveFrame);
+}
+function stopDrive() {
+  if (!drive) return; cancelAnimationFrame(drive.raf); drive = null;
+  $('nav').hidden = true; $('hint').hidden = false; $('vdrive').textContent = '▶ 주행 모드'; $('map').classList.remove('navmode'); NAVL = null; fx.set(fxKind());
+  drawMap(cur.rows, cur.all, cur.top); go(HOME(), 1200);
+}
+const SPEEDS = [[1, 80 / 3600], [5, 400 / 3600], [20, 1600 / 3600], [60, 4800 / 3600]];
+const navZ = () => innerWidth < 600 ? 16.0 : 16.6;
+const fmtD = d => d < 0.995 ? Math.round(d * 1000 / 10) * 10 + 'm' : (d < 10 ? d.toFixed(1) : Math.round(d)) + 'km';
+const hm = h => `${Math.floor(h)}시간 ${String(Math.round((h % 1) * 60)).padStart(2, '0')}분`;
+function driveFrame(t) {
+  if (!drive) return;
+  const dt = drive.t0 ? Math.min(80, t - drive.t0) : 0; drive.t0 = t;
+  const v = SPEEDS[drive.spd][1]; // km per real second
+  const before = drive.km;
+  if (reduceMo) { drive.hop += dt; if (drive.hop > 2500) { drive.hop = 0; const nx = drive.hot.find(h => h.km > drive.km + 0.6); drive.km = nx ? nx.km - 0.8 : drive.end; } }
+  else drive.km += dt / 1000 * v;
+  if (drive.km >= drive.end) { stopDrive(); return; }
+  // simulated continuous driving time at 80 km/h; resting at a rest area once 1h30m+ has passed
+  drive.cont += (drive.km - before) / 80;
+  for (const r of drive.rest) if (r[0] > before && r[0] <= drive.km && drive.cont >= 1.5 && !drive.rested.includes(r[0])) { drive.rested.push(r[0]); drive.cont = 0; drive.restMsg = {name: r[1], until: drive.km + 3}; }
+  const P = drive.P, p = navAt(P, drive.km), q = navAt(P, Math.min(drive.end, drive.km + 0.12)); navAt(P, drive.km);
+  // look-ahead point for heading
+  let brg = Math.atan2((q[0] - p[0]) * Math.cos(p[1] * Math.PI / 180), q[1] - p[1]) * 180 / Math.PI;
+  if (drive.brg != null) { let d = ((brg - drive.brg + 540) % 360) - 180; brg = drive.brg + d * Math.min(1, dt / 400); } drive.brg = brg;
+  const c = navAt(P, Math.min(drive.end, drive.km + 0.09)); navAt(P, drive.km);
+  if (drive.ez == null) drive.ez = elev(c[0], c[1]); drive.ez += (elev(c[0], c[1]) - drive.ez) * Math.min(1, dt / 600);
+  const vs = {maxPitch: 75, longitude: c[0], latitude: c[1], zoom: navZ(), pitch: 62, bearing: brg, position: [0, 0, navTerrain ? drive.ez * NEX : 0], transitionDuration: 0};
+  now = vs; deck_.setProps({initialViewState: vs});
+  // events ahead
+  const ev = [];
+  drive.hot.forEach(h => ev.push({km: h.km - 0.5, kind: 'hot', h}));
+  drive.jct.forEach(x => ev.push({km: x[0], kind: 'jct', name: x[1]}));
+  drive.rest.forEach(x => ev.push({km: x[0], kind: 'rest', name: x[1], t: x[2]}));
+  const ahead = ev.filter(e => e.km >= drive.km - (e.kind === 'hot' ? 1 : 0.05)).sort((a, c) => a.km - c.km);
+  const e0 = ahead[0], e1 = ahead[1];
+  const main = $('nvMain'); main.classList.remove('warn', 'rest');
+  const label = e => e.kind === 'hot' ? `사고 다발 구간 · ${e.h.b.n}건` : e.kind === 'rest' ? (e.name || (e.t ? '졸음쉼터' : '휴게소')) : (e.name || '나들목');
+  if (!e0) { $('nvIco').textContent = '↑'; $('nvDist').textContent = fmtD(drive.end - drive.km); $('nvWhat').textContent = '노선 끝까지'; }
+  else {
+    const d = Math.max(0, e0.km - drive.km);
+    if (e0.kind === 'hot') main.classList.add('warn'); if (e0.kind === 'rest') main.classList.add('rest');
+    $('nvIco').textContent = e0.kind === 'hot' ? '!' : e0.kind === 'rest' ? 'P' : 'IC';
+    $('nvDist').textContent = e0.kind === 'hot' && drive.km >= e0.km ? '통과 중' : fmtD(d);
+    $('nvWhat').textContent = label(e0);
+  }
+  $('nvNext').textContent = e1 ? `그다음 ${fmtD(Math.max(0, e1.km - drive.km))} · ${label(e1)}` : '';
+  // speed & lanes from OSM tags at current point
+  const a = p[2] || 0, hgv = (a >> 6 & 15) * 10, mx = (a >> 10 & 15) * 10, lanes = a >> 2 & 15;
+  $('nvSpd').textContent = hgv || Math.min(mx || 80, 80);
+  $('nvLanes').innerHTML = lanes ? Array.from({length: lanes}, (_, i) => `<span class="${i === lanes - 1 ? 'tr' : ''}">↑</span>`).join('') + `<em>${lanes}차로${a & 1 ? ' · 터널' : a & 2 ? ' · 교량' : ''}</em>` : (a & 1 ? '<em>터널 구간</em>' : '');
+  // right card: hotspot risk (OSH) when near, else rest guidance
+  const hot = drive.hot.find(h => h.km >= drive.km - 1 && h.km - drive.km < 4);
+  if (hot) {
+    const rs = hot.b.rows, rc = riskCount(rs), top2 = RISK.filter(x => x.k !== 'etc' && rc[x.k]).sort((x, y) => rc[y.k] - rc[x.k]).slice(0, 2);
+    const wc = {}; rs.forEach(x => wc[x.w] = (wc[x.w] || 0) + 1); const wet = (wc['비'] || 0) + (wc['눈'] || 0), night = rs.filter(x => x.hour <= 5).length;
+    $('nvCard').innerHTML = `<span class="lbl">사고 다발 구간 · 3년간 ${hot.b.n}건</span><h4>${esc(D.dict.route[st.route])} ${hot.b.km}km 부근</h4>${top2.map(r => `<div><span class="k">${esc(r.name)} ${rc[r.k]}건</span> → ${esc(r.m[0])}</div>`).join('')}${wet ? `<div>비·눈 중 사고 ${wet}건 → 감속, 차간거리 2배</div>` : ''}${night ? `<div>새벽 사고 ${night}건 → 졸음 주의</div>` : ''}`;
+    if (fxOn) { const w = Object.keys(wc).sort((x, y) => wc[y] - wc[x])[0]; fx.set(w); }
+  } else {
+    if (fxOn) fx.set(null);
+    const nr = drive.rest.find(r => r[0] > drive.km);
+    if (drive.restMsg && drive.km < drive.restMsg.until) $('nvCard').innerHTML = `<span class="lbl">휴식 기록</span><h4>${esc(drive.restMsg.name)}에서 15분 휴식</h4><div>연속 운전 시간이 0으로 돌아갔습니다. 화물차 운전자는 2시간 연속 운전 후 15분 이상 쉬어야 합니다.</div>`;
+    else $('nvCard').innerHTML = nr ? `<span class="lbl">다음 쉼터</span><h4>${esc(nr[1])}</h4><div>${fmtD(nr[0] - drive.km)} 앞 · ${nr[2] ? '졸음쉼터·쉼터' : '휴게소'}</div>` : '';
+  }
+  const left = 2 - drive.cont;
+  $('nvTime').innerHTML = `연속 운전 <b>${hm(drive.cont)}</b> · ${left > 0.25 ? `휴식까지 ${hm(left)}` : `<span class="due">곧 휴식 필요 (2시간 규정)</span>`} <small>· 80km/h 기준 · ${esc(D.dict.route[st.route])} ${drive.km.toFixed(1)}km</small>`;
+  drawDrive(p, brg);
+  drive.raf = requestAnimationFrame(driveFrame);
+}
+// colored route ahead (green / orange approaching hotspot / red at hotspot) + vehicle marker
+function drawDrive(p, brg) {
+  const P = drive.P, segs = [], chev = [];
+  let lastChev = -1;
+  for (let i = Math.max(0, drive.i); i < P.length - 1 && P[i][2] < drive.km + 2.5; i++) {
+    const km = P[i][2], h = drive.hot.find(x => Math.abs(x.km - km) < 0.6), w = drive.hot.find(x => x.km - km >= 0.6 && x.km - km < 2.5);
+    const a = i === drive.i ? [p[0], p[1]] : [P[i][0], P[i][1]], b = [P[i + 1][0], P[i + 1][1]];
+    segs.push({path: [a, b], c: h ? [214, 34, 27] : w ? [255, 140, 0] : [32, 168, 96]});
+    if (km - lastChev > 0.03 && km > drive.km + 0.01) { lastChev = km; const ang = Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI; chev.push({p: a, ang}); }
+  }
+  const r = 0.000085, b = brg * Math.PI / 180, cl = Math.cos(p[1] * Math.PI / 180);
+  const tri = [[0, 1.5], [-0.95, -0.9], [0, -0.35], [0.95, -0.9]].map(([x, y]) => [p[0] + (x * Math.cos(b) + y * Math.sin(b)) * r / cl, p[1] + (-x * Math.sin(b) + y * Math.cos(b)) * r]);
+  const base = (NAVL || deck_.props.layers).filter(l => !['route-ahead', 'chev', 'car', 'car-ring'].includes(l.id));
+  const TE = navTerrain && deck._TerrainExtension ? [new deck._TerrainExtension()] : [];
+  deck_.setProps({layers: [...base,
+    new deck.PathLayer({id: 'route-ahead', data: segs, getPath: d => d.path, getColor: d => [...d.c, 235], widthUnits: 'meters', getWidth: 7, widthMinPixels: 8, capRounded: true, jointRounded: true, extensions: TE}),
+    new deck.PolygonLayer({id: 'chev', data: chev.map(d => { const g = d.ang * Math.PI / 180, c2 = Math.cos(d.p[1] * Math.PI / 180), k = 0.000022; return [[0, 1], [-1, -0.4], [0, 0.1], [1, -0.4]].map(([x, y]) => [d.p[0] + (x * Math.cos(g) + y * Math.sin(g)) * k / c2, d.p[1] + (-x * Math.sin(g) + y * Math.cos(g)) * k]); }), getPolygon: d => d, getFillColor: [255, 255, 255, 235], stroked: false, extensions: TE}),
+    new deck.ScatterplotLayer({id: 'car-ring', data: [p], getPosition: d => [d[0], d[1]], getFillColor: [255, 255, 255, 235], getLineColor: [29, 79, 184, 140], stroked: true, lineWidthUnits: 'pixels', getLineWidth: 2, radiusUnits: 'meters', getRadius: 11, radiusMinPixels: 14, extensions: TE}),
+    new deck.PolygonLayer({id: 'car', data: [tri], getPolygon: d => d, getFillColor: [29, 79, 184, 255], getLineColor: [255, 255, 255, 255], lineWidthUnits: 'pixels', getLineWidth: 2, stroked: true, extensions: TE})]});
+}
+
+addEventListener('claude:export', e => e.detail.setRows('#top', cur.top.map((b, i) => ({순위: i + 1, 구간: bname(b), 사고건수: b.n, 사망: b.rows.reduce((s, r) => s + r.dead, 0), 위도: b.lat.toFixed(5), 경도: b.lon.toFixed(5)}))));
+const h = window.claude?.hot;
+h?.ready ? h.ready(boot) : boot(h?.data ?? {});
+}
+</script>
+</body>
+</html>
