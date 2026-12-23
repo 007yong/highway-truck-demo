@@ -108,23 +108,25 @@ function initMap() {
     map.addLayer({id: 'sel', type: 'line', source: 'sel', layout: {'line-join': 'round', 'line-cap': 'round'}, paint: {'line-color': '#2f7bff', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 3, 12, 5, 16, 4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.95, 15, 0.5]}});
     map.addLayer({id: 'ahead', type: 'line', source: 'ahead', layout: {'line-join': 'round', 'line-cap': 'round'}, paint: {'line-color': ['get', 'col'], 'line-width': mW(9), 'line-opacity': 0.78}});
     map.addLayer({id: 'chev', type: 'fill', source: 'chev', paint: {'fill-color': '#ffffff', 'fill-opacity': 0.92}});
-    map.addLayer({id: 'dots', type: 'circle', source: 'dots', paint: {
+    map.addLayer({id: 'dots', type: 'circle', source: 'dots', layout: {visibility: 'none'}, paint: {
       'circle-color': ['get', 'col'], 'circle-opacity': ['case', ['==', ['get', 's'], 0], 0.35, 0.95],
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 2.6], 10, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 4], 14, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 6], 17, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 9]],
       'circle-stroke-color': ['case', ['==', ['get', 'dd'], 1], '#e6261f', '#ffffff'], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'dd'], 1], 1.6, 0.6], 12, ['case', ['==', ['get', 'dd'], 1], 2.6, 1.4]], 'circle-pitch-alignment': 'map'}});
-    map.addLayer({id: 'stn', type: 'circle', source: 'stn', paint: {'circle-color': '#7fd3ff', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 3.5, 10, 6], 'circle-stroke-color': '#0d2a6b', 'circle-stroke-width': 1.5, 'circle-opacity': 0.9}});
-    map.addLayer({id: 'rest', type: 'circle', source: 'rest', minzoom: 9, paint: {'circle-color': ['case', ['==', ['get', 'k'], 1], '#1d4fb8', '#1f6b45'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 4, 15, 8], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2}});
+    makeIcons();
+    map.addLayer({id: 'stn', type: 'symbol', source: 'stn', layout: {visibility: 'none', 'icon-image': 'ic-stn', 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 0.75, 14, 0.9], 'icon-allow-overlap': true, 'icon-ignore-placement': true}});
+    map.addLayer({id: 'rest', type: 'symbol', source: 'rest', minzoom: 8, layout: {visibility: 'none', 'icon-image': ['case', ['==', ['get', 'k'], 1], 'ic-sleep', 'ic-rest'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.38, 12, 0.55, 15, 0.7], 'icon-allow-overlap': true}});
     map.addLayer({id: 'car-ring', type: 'circle', source: 'car', filter: ['==', ['geometry-type'], 'Point'], paint: {'circle-color': '#ffffff', 'circle-opacity': 0.9, 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, 6, 17, 18, 19, 40], 'circle-stroke-color': '#1d4fb8', 'circle-stroke-width': 2, 'circle-pitch-alignment': 'map'}});
     map.addLayer({id: 'car', type: 'fill', source: 'car', filter: ['==', ['geometry-type'], 'Polygon'], paint: {'fill-color': '#1d4fb8'}});
     const halo = {'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.6};
     map.addLayer({id: 'plc', type: 'symbol', source: 'plc', filter: ['any', ['==', ['get', 'big'], 1], ['>=', ['zoom'], 8.5]],
       layout: {'text-field': ['get', 'n'], 'text-font': TEXT, 'text-size': ['case', ['==', ['get', 'big'], 1], 15, 12.5], 'text-padding': 4}, paint: halo});
-    map.addLayer({id: 'stn-t', type: 'symbol', source: 'stn', minzoom: 8, layout: {'text-field': ['get', 'n'], 'text-font': TEXT, 'text-size': 12, 'text-offset': [0, 1.1], 'text-anchor': 'top'}, paint: {...halo, 'text-color': '#bfe8ff', 'text-halo-color': 'rgba(13,42,107,0.95)'}});
+    map.addLayer({id: 'stn-t', type: 'symbol', source: 'stn', minzoom: 8, layout: {visibility: 'none', 'text-field': ['get', 'n'], 'text-font': TEXT, 'text-size': 12, 'text-offset': [0, 1.1], 'text-anchor': 'top'}, paint: {...halo, 'text-color': '#bfe8ff', 'text-halo-color': 'rgba(13,42,107,0.95)'}});
     map.addLayer({id: 'jct', type: 'symbol', source: 'jct', minzoom: 11,
       layout: {'text-field': ['get', 'n'], 'text-font': TEXT, 'text-size': 13, 'text-offset': [0, -1.1], 'text-padding': 6}, paint: {...halo, 'text-color': '#d6ffe6', 'text-halo-color': 'rgba(10,60,30,0.95)'}});
     map.addLayer({id: 'rest-t', type: 'symbol', source: 'rest', minzoom: 11.5,
-      layout: {'text-field': ['get', 'n'], 'text-font': TEXT, 'text-size': 13, 'text-offset': [0, -1.4], 'text-padding': 4}, paint: {...halo, 'text-halo-color': 'rgba(13,42,107,0.95)'}});
+      layout: {visibility: 'none', 'text-field': ['get', 'n'], 'text-font': TEXT, 'text-size': 13, 'text-offset': [0, -1.4], 'text-padding': 4}, paint: {...halo, 'text-halo-color': 'rgba(13,42,107,0.95)'}});
     addTrafficLayers(TEXT, halo);
+    ['avc', 'avc-t'].forEach(id => map.setLayoutProperty(id, 'visibility', 'none'));
     ready = true; initWx(); setImagery(); render();
     const pop = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10, className: 'tip'});
     const show = (e, html) => { map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(html).addTo(map); };
@@ -140,7 +142,8 @@ function initMap() {
   });
   const setMode = m => { mode3d = m; $('v3d').setAttribute('aria-pressed', m); $('vtop').setAttribute('aria-pressed', !m); map.easeTo({pitch: m ? 50 : 0, bearing: m ? map.getBearing() || -10 : 0, duration: 700}); };
   $('v3d').onclick = () => setMode(true); $('vtop').onclick = () => setMode(false);
-  $('vtrk').onclick = () => { const on = map.getLayoutProperty('avc', 'visibility') === 'none'; ['avc', 'avc-t'].forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); $('vtrk').setAttribute('aria-pressed', on); };
+  const LAY = {vacc: ['dots'], vtrk: ['avc', 'avc-t'], vstn: ['stn', 'stn-t'], vrest: ['rest', 'rest-t']};
+  Object.entries(LAY).forEach(([b, ids]) => { $(b).onclick = () => { if (!ready) return; const on = $(b).getAttribute('aria-pressed') !== 'true'; ids.forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); $(b).setAttribute('aria-pressed', on); drawLgd(); }; });
   $('vfx').onclick = () => { fxOn = !fxOn; $('vfx').setAttribute('aria-pressed', fxOn); fx.set(fxKind()); };
   const EX = [1.5, 2.5, 1, 0];
   $('vex').onclick = () => { exag = EX[(EX.indexOf(exag) + 1) % EX.length]; $('vex').textContent = exag ? '지형 ×' + exag : '지형 끔'; map.setTerrain(exag ? {source: 'dem', exaggeration: exag} : null); $('nvTer').textContent = exag ? '지형 켬' : '지형 끔'; $('nvTer').setAttribute('aria-pressed', !!exag); };
@@ -152,7 +155,7 @@ function initMap() {
   $('nvFast').onclick = () => { if (!drive) return; drive.spd = (drive.spd + 1) % SPEEDS.length; $('nvFast').textContent = '속도 ×' + SPEEDS[drive.spd][0]; };
   $('vkey').value = vkey;
   $('keyform').onsubmit = e => { e.preventDefault(); vkey = $('vkey').value.trim(); map.__vwErr = false; try { vkey ? localStorage.setItem('vworldKey', vkey) : localStorage.removeItem('vworldKey'); } catch (x) {} setImagery(); };
-  $('legend').innerHTML = W_ORDER.slice(0, 5).map(w => `<span><i style="background:${WCOL[w]}"></i>${w} 중 사고</span>`).join('') + '<span><i style="background:#ffb000;border-radius:2px;height:4px;vertical-align:3px"></i>고속도로(OSM, 확대하면 사라짐) · 초록 점 휴게소 · 파란 점 졸음쉼터</span><span><i style="background:#7fd3ff;border:1.5px solid #0d2a6b"></i>기상청 관측소(ASOS)</span><span><i style="background:#fff;border:2.5px solid #e6261f"></i>빨간 테두리 = 사망 사고</span><span><i style="background:#d9480f;border:1px solid #2b1205"></i>화물차 통행 지점(AVC): 클수록 하루 화물차 많음, 진할수록 화물차 비율 높음</span>';
+  drawLgd();
   fx.init();
 }
 
@@ -168,4 +171,29 @@ function drawMap(rows, all, top) {
     return new maplibregl.Marker({element: el, anchor: 'bottom', offset: [0, -6]}).setLngLat([b.lon, b.lat]).addTo(map);
   });
   if (!drive) fx.set(fxKind());
+}
+
+// 지도 위 아이콘 (관측소·휴게소·졸음쉼터)
+function makeIcons() {
+  const R2 = 2, S = 40;
+  const tile = (fill, stroke, draw) => { const c = document.createElement('canvas'); c.width = c.height = S * R2; const g = c.getContext('2d'); g.scale(R2, R2);
+    g.beginPath(); g.roundRect(2, 2, S - 4, S - 4, 8); g.fillStyle = fill; g.fill(); g.lineWidth = 2.5; g.strokeStyle = stroke; g.stroke(); draw(g); return g.getImageData(0, 0, S * R2, S * R2); };
+  const txt = (t, col) => g => { g.fillStyle = col; g.font = '800 19px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, S / 2, S / 2 + 1); };
+  const mast = g => { g.strokeStyle = '#0d2a6b'; g.fillStyle = '#0d2a6b'; g.lineWidth = 2.4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(20, 15); g.lineTo(20, 31); g.moveTo(14, 32); g.lineTo(26, 32); g.moveTo(20, 31); g.lineTo(15, 32); g.moveTo(20, 31); g.lineTo(25, 32); g.stroke(); // 기둥·받침
+    g.beginPath(); g.moveTo(10, 12); g.lineTo(30, 12); g.moveTo(20, 12); g.lineTo(20, 15); g.stroke(); // 풍속계 팔
+    [[10, 12], [30, 12]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y + 2.6, 3.4, Math.PI, 0); g.fill(); }); // 컵
+    g.beginPath(); g.moveTo(20, 7); g.lineTo(27, 9); g.lineTo(20, 11); g.closePath(); g.fill(); }; // 풍향계
+  map.addImage('ic-stn', tile('#dff3ff', '#0d2a6b', mast), {pixelRatio: R2});
+  map.addImage('ic-rest', tile('#1f6b45', '#ffffff', txt('휴', '#fff')), {pixelRatio: R2});
+  map.addImage('ic-sleep', tile('#6d28d9', '#ffffff', txt('쉼', '#fff')), {pixelRatio: R2});
+}
+// 켜진 레이어만 보여 주는 지도 범례
+function drawLgd() {
+  const el = $('lgd'); if (!el) return; const on = b => $(b)?.getAttribute('aria-pressed') === 'true'; const h = [];
+  if (on('vacc')) h.push('<b>사고 1건 = 점 하나</b>' + ['맑음', '흐림', '비', '눈', '안개'].map(w => `<span><i style="background:${WCOL[w]}"></i>${w}</span>`).join('') + '<span class="sm">색 = 사고 기록 날씨 · <i style="background:#fff;border:2.5px solid #e6261f"></i>빨간 테두리 = 사망</span>');
+  if (on('vtrk')) h.push('<b>화물차 통행량 측정 지점</b><span class="sm"><i class="lg" style="background:#f59e0b"></i>클수록 하루 화물차가 많음</span><span class="sm"><i style="background:#fde0c5"></i>→<i style="background:#7c2d12"></i> 진할수록 화물차 비율 높음</span>');
+  if (on('vstn')) h.push('<b><img src="data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="#dff3ff" stroke="#0d2a6b" stroke-width="2.5"/><path d="M20 15v16M14 32h12M10 12h20M20 12v3" stroke="#0d2a6b" stroke-width="2.4" stroke-linecap="round"/><path d="M6.6 14.6a3.4 3.4 0 0 1 6.8 0zM26.6 14.6a3.4 3.4 0 0 1 6.8 0zM20 7l7 2-7 2z" fill="#0d2a6b"/></svg>') + '" alt="">기상청 관측소</b><span class="sm">사고마다 가장 가까운 관측소의 그 시각 관측값을 씀</span>');
+  if (on('vrest')) h.push('<b><i class="sq" style="background:#1f6b45">휴</i>휴게소 <i class="sq" style="background:#6d28d9">쉼</i>졸음쉼터</b><span class="sm">확대하면 보임</span>');
+  el.innerHTML = h.map(x => `<div>${x}</div>`).join('') || '<div class="sm">위 버튼으로 사고·화물차 통행량·관측소·휴게소를 켜세요</div>';
 }

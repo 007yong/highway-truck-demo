@@ -47,3 +47,14 @@ input[type=date]{width:100%;min-height:44px;font:inherit;font-size:15px;padding:
 .lg{display:inline-block;width:12px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
 #th .unit{margin-top:22px}
 .note2{font-size:14px;margin:12px 0 0;max-width:900px}
+
+.lgd{position:absolute;left:10px;bottom:84px;z-index:3;max-width:min(300px,60%);display:grid;gap:8px;padding:9px 11px;border-radius:8px;background:rgb(255 255 255/.94);color:#111;font-size:12.5px;line-height:1.35;box-shadow:0 2px 10px rgb(0 0 0/.25);pointer-events:none}
+.lgd:empty{display:none}
+.lgd b{display:block;font-size:13px;margin-bottom:3px}
+.lgd span{display:inline-flex;align-items:center;margin-right:8px}
+.lgd .sm{display:block;color:#444;margin-right:0}
+.lgd i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;border:1px solid rgb(0 0 0/.25)}
+.lgd i.lg{width:16px;height:16px}
+.lgd i.sq{width:auto;height:auto;border-radius:4px;color:#fff;font-style:normal;font-size:11px;font-weight:800;padding:1px 4px;margin-right:4px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.2)}
+.lgd img{width:18px;height:18px;vertical-align:-4px;margin-right:5px}
+#map.navmode .lgd{display:none}
