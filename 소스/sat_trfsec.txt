@@ -1,9 +1,9 @@
 <section class="wrap tsec"><h2>화물차 통행량과 사고</h2>
-  <p class="lead2">한국도로공사 차종분류장치(AVC) 246곳의 2023~2025 시간별 교통량(1~12종, 화물차 = 3~12종)을 사고 1,334건(같은 노선 ±10km 안에 그 시각 AVC 자료가 있는 사고)에 붙였습니다. 아래 값은 같은 지점에서 센 차량 수 대비 사고 수의 <b>상대값</b>입니다.</p>
+  <p class="lead2">한국도로공사 차종분류장치(AVC) 246곳의 2023~2025 시간별 교통량(1~12종, 화물차 = 3~12종)을 사고 1,334건(같은 노선 ±10km 안에 그 시각 AVC 자료가 있는 사고)에 붙였습니다. 아래 값은 같은 지점에서 센 차량 수 대비 사고 수의 <b>상대값(단순 비교, 시간대·지점 보정 전)</b>입니다. 보정한 결과는 위 "핵심 발견"을 보세요.</p>
   <div class="tgrid">
     <div><h3>날씨별 사고 위험</h3><div class="bars rel" id="tw"></div></div>
-    <div><h3>화물차 비율별 사고 위험</h3><div class="bars rel" id="tq"></div></div>
-    <div><h3>날씨 × 화물차 비율</h3><div class="bars rel" id="tx"></div></div>
+    <div><h3>화물차 비율별 사고 위험 <small>(보정 전)</small></h3><div class="bars rel" id="tq"></div></div>
+    <div><h3>날씨 × 화물차 비율 <small>(보정 전)</small></h3><div class="bars rel" id="tx"></div></div>
     <div><h3>시간대별 화물차 비율과 사고율</h3><div id="th"></div></div>
   </div>
   <p class="note2" id="tcc"></p>

@@ -38,6 +38,7 @@ header p{margin:10px 0 0;color:var(--mute);max-width:70ch}
   <h1 id="headline">고속도로 화물차 운전자 안전 지도</h1>
   <p id="sub">한국도로공사 고속도로 사고 4,458건에 사고 시각의 기상청 관측 날씨와 도로공사 화물차 통행량을 붙였습니다. 지도 위 버튼으로 보고 싶은 것을 켜고, 오른쪽 필터로 조건을 바꾸면 지도·다발 구간·그래프가 함께 바뀝니다.</p>
   <p class="hotline" id="hot"></p>
+  <p class="golink"><a href="#insight">산업보건 핵심 발견 보기 ↓</a></p>
   <div class="kpis" id="kpis"></div>
 </header>
 
@@ -127,6 +128,20 @@ header h1{max-width:none}
 .hotline{display:block;margin:10px 0 0;font-size:15px;color:var(--ink)}
 .hotline b{display:inline;color:#ff4d1c}.hotline em{display:inline;font-style:normal;font-weight:700}
 #map.zlow .rank .t{display:none}
+
+.isec{margin-top:36px}
+.isec h2{font-size:clamp(22px,3vw,32px);font-weight:800;margin:2px 0 10px}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.ic{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:color-mix(in srgb,var(--bg) 92%,var(--ink) 8%)}
+.ic.hi{border:2px solid #ef4444}
+.ic .big{display:block;font-size:34px;font-weight:800;line-height:1;color:#ef4444;margin-bottom:6px}
+.ic h3{font-size:17px;font-weight:800;margin:0 0 6px;line-height:1.3}
+.ic p{margin:0;font-size:14.5px;line-height:1.55}
+.ic small{display:block;margin-top:6px;color:var(--mute);font-size:12.5px;line-height:1.45}
+.imp{margin:16px 0 0;padding:12px 14px;border-left:4px solid #ef4444;background:color-mix(in srgb,var(--bg) 90%,#ef4444 10%);border-radius:4px;font-size:15px}
+.imp b:first-child{margin-right:8px}
+.tsec h3 small{font-weight:600;color:var(--mute);font-size:12px}
+.golink{margin:8px 0 0}.golink a{display:inline-block;padding:6px 12px;border-radius:6px;background:#ef4444;color:#fff;font-weight:700;text-decoration:none;font-size:14px}
 
 .mapbar{position:absolute;top:10px;left:10px;z-index:2;display:flex;flex-wrap:wrap;gap:6px}
 .mapbar button{min-height:40px;padding:6px 12px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
@@ -298,12 +313,25 @@ ol.top small{display:block;color:var(--mute);font-size:13px}
 @media(max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="wrap daily"><h2>날짜별 사고</h2><p>막대 하나가 하루입니다. 빨간 막대는 사망자가 난 날. 막대를 누르면 그날 사고만 보고, 지도는 그날 첫 사고 시각의 전국 날씨로 바뀝니다.</p><canvas id="daily" aria-label="2023~2025 날짜별 사고 건수"></canvas><div id="dailyTip" aria-live="polite"></div></section>
+<section class="wrap isec" id="insight"><p class="kick">산업보건 관점 · 핵심 발견</p><h2>화물차 운전자는 더 위험한 시간에 도로에 있다</h2>
+  <p class="lead2">사고율 = 통행량 100만 대당 사고 건수. 화물차 통행량 측정 지점 213곳 × 1시간(2,565,356칸)에 그 시각 관측 날씨와 사고 1,328건을 붙이고, <b>같은 지점·같은 시각·같은 평일/주말끼리</b> 비교했습니다(층화 사고율비, 95% 신뢰구간).</p>
+  <div class="igrid">
+    <article class="ic"><b class="big">×2.0</b><h3>비가 오면 사고율이 두 배</h3><p>비 올 때 사고율비 <b>2.0</b> (1.7–2.3), 눈 <b>2.1</b> (1.2–3.7). 지점·시각을 맞춰도 그대로 남는 가장 뚜렷한 위험요인입니다.</p></article>
+    <article class="ic"><b class="big">×3.8</b><h3>새벽은 낮보다 3.8배 위험</h3><p>0~5시의 차 1대당 사고율은 8~19시의 <b>3.8배</b>입니다. 졸음·어두움·피로가 겹치는 시간입니다.</p></article>
+    <article class="ic"><b class="big">2배</b><h3>화물차는 그 새벽에 두 배로 몰린다</h3><p>화물차 통행의 <b>10.4%</b>가 0~5시에 몰리지만, 다른 차는 <b>5.4%</b>뿐입니다. 화물차 운전은 야간 노동입니다.</p></article>
+    <article class="ic hi"><b class="big">×1.47</b><h3>화물차 1대가 겪는 사고 위험은 다른 차의 1.5배</h3><p>각 차가 지나간 지점·시각의 사고율로 평균 위험을 내면 화물차가 <b>1.47배</b> (1.26–1.72), 비 올 때 <b>1.40배</b>입니다. 더 위험한 시간·구간을 달리기 때문입니다.</p><small>가정: 같은 지점·시각에서는 차종과 관계없이 차 1대당 위험이 같다(사고 차종 자료가 없어 노출로만 계산).</small></article>
+    <article class="ic"><b class="big">×0.98</b><h3>화물차가 '많아서' 위험한 건 아니다</h3><p>화물차 비율이 높을 때 사고율은 단순 비교로 1.9배지만, 지점·시각을 맞추면 <b>0.98</b> (0.82–1.15)로 차이가 없습니다. 위험을 만드는 건 화물차 비율이 아니라 <b>시간대·구간·날씨</b>입니다.</p></article>
+    <article class="ic"><b class="big">3.4배</b><h3>집중 관리 후보 구간</h3><p>화물차 비율이 높은 측정 지점 중 사고율(소표본 보정)이 높은 곳: <b>남해선(순천–부산) 128km</b> 부근 59건 · 평균의 3.4배, <b>서해안선 320km</b> 37건 · 3.4배, <b>평택제천선 33km</b> 24건 · 3.0배.</p><small>측정 지점 앞뒤 ±10km 사고 기준. 화물차 비율이 비정상적으로 높게 잡힌 지점(경부선 307km, 79%)은 측정값 확인이 필요해 뺐습니다.</small></article>
+  </div>
+  <p class="imp"><b>시사점</b> 화물차 운전자의 사고 위험은 <b>야간 운행</b>과 <b>비·눈</b>에 집중됩니다. 야간 연속운전·휴게시간 관리, 비·눈 예보 때 화물차 대상 운행 경보와 휴게소 안내가 우선순위가 될 수 있습니다.</p>
+  <p class="note2">방법: 분석 단위는 AVC 지점 × 1시간. 사고율비는 지점×시각(0~23시)×평일/주말 층으로 나눈 Mantel-Haenszel 추정치이고, 신뢰구간은 Greenland–Robins 분산을 썼습니다. 노출 가중 위험비(×1.47)의 신뢰구간은 지점 단위 부트스트랩(150회)입니다. 날씨는 가장 가까운 기상청 ASOS 관측소 값(겨울 강수는 3시간 값)이라 오분류가 있을 수 있습니다. 사고 자료에 차종이 없어 "화물차가 낸 사고"는 구분하지 못합니다.</p>
+</section>
 <section class="wrap tsec"><h2>화물차 통행량과 사고</h2>
-  <p class="lead2">한국도로공사 차종분류장치(AVC) 246곳의 2023~2025 시간별 교통량(1~12종, 화물차 = 3~12종)을 사고 1,334건(같은 노선 ±10km 안에 그 시각 AVC 자료가 있는 사고)에 붙였습니다. 아래 값은 같은 지점에서 센 차량 수 대비 사고 수의 <b>상대값</b>입니다.</p>
+  <p class="lead2">한국도로공사 차종분류장치(AVC) 246곳의 2023~2025 시간별 교통량(1~12종, 화물차 = 3~12종)을 사고 1,334건(같은 노선 ±10km 안에 그 시각 AVC 자료가 있는 사고)에 붙였습니다. 아래 값은 같은 지점에서 센 차량 수 대비 사고 수의 <b>상대값(단순 비교, 시간대·지점 보정 전)</b>입니다. 보정한 결과는 위 "핵심 발견"을 보세요.</p>
   <div class="tgrid">
     <div><h3>날씨별 사고 위험</h3><div class="bars rel" id="tw"></div></div>
-    <div><h3>화물차 비율별 사고 위험</h3><div class="bars rel" id="tq"></div></div>
-    <div><h3>날씨 × 화물차 비율</h3><div class="bars rel" id="tx"></div></div>
+    <div><h3>화물차 비율별 사고 위험 <small>(보정 전)</small></h3><div class="bars rel" id="tq"></div></div>
+    <div><h3>날씨 × 화물차 비율 <small>(보정 전)</small></h3><div class="bars rel" id="tx"></div></div>
     <div><h3>시간대별 화물차 비율과 사고율</h3><div id="th"></div></div>
   </div>
   <p class="note2" id="tcc"></p>

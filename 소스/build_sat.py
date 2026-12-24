@@ -1,7 +1,7 @@
 import re, json, os
 s=open('site/index.html').read()
 s=s.replace('<title>고속도로 사고 지도 데모</title>','<title>고속도로 화물차 운전자 안전 지도</title>')
-s=re.sub(r'<h1 id="headline">.*?</h1>\n  <p id="sub">.*?</p>', '<p class="kick">사고 × 관측 날씨 × 화물차 통행량 · 2023~2025 · 산업보건 관점</p>\n  <h1 id="headline">고속도로 화물차 운전자 안전 지도</h1>\n  <p id="sub">한국도로공사 고속도로 사고 4,458건에 사고 시각의 기상청 관측 날씨와 도로공사 화물차 통행량을 붙였습니다. 지도 위 버튼으로 보고 싶은 것을 켜고, 오른쪽 필터로 조건을 바꾸면 지도·다발 구간·그래프가 함께 바뀝니다.</p>\n  <p class="hotline" id="hot"></p>', s, count=1, flags=re.S)
+s=re.sub(r'<h1 id="headline">.*?</h1>\n  <p id="sub">.*?</p>', '<p class="kick">사고 × 관측 날씨 × 화물차 통행량 · 2023~2025 · 산업보건 관점</p>\n  <h1 id="headline">고속도로 화물차 운전자 안전 지도</h1>\n  <p id="sub">한국도로공사 고속도로 사고 4,458건에 사고 시각의 기상청 관측 날씨와 도로공사 화물차 통행량을 붙였습니다. 지도 위 버튼으로 보고 싶은 것을 켜고, 오른쪽 필터로 조건을 바꾸면 지도·다발 구간·그래프가 함께 바뀝니다.</p>\n  <p class="hotline" id="hot"></p>\n  <p class="golink"><a href="#insight">산업보건 핵심 발견 보기 ↓</a></p>', s, count=1, flags=re.S)
 assert 'id="hot"' in s
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 s=s.replace('<link rel="preconnect" href="https://fonts.googleapis.com">','<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">\n<link rel="preconnect" href="https://fonts.googleapis.com">')
@@ -20,7 +20,7 @@ s=s.replace('<div class="f"><h3>화물차 단서</h3>', '<div class="f"><h3>피�
 s=s.replace('<section class="wrap charts">', '<section class="wrap daily"><h2>날짜별 사고</h2><p>막대 하나가 하루입니다. 빨간 막대는 사망자가 난 날. 막대를 누르면 그날 사고만 보고, 지도는 그날 첫 사고 시각의 전국 날씨로 바뀝니다.</p><canvas id="daily" aria-label="2023~2025 날짜별 사고 건수"></canvas><div id="dailyTip" aria-live="polite"></div></section>\n<section class="wrap charts">')
 s=s.replace('<div class="f"><h3>날씨</h3><div class="chips" id="f-weather"></div></div>', '<div class="f"><h3>날씨 (사고 기록)</h3><div class="chips" id="f-weather"></div></div>\n    <div class="f"><h3>관측 날씨 (기상청 ASOS, 사고 시각)</h3><div class="chips" id="f-obs"></div></div>')
 s=re.sub(r'<li>출처: .*?</li>', open('sat_src.txt').read().strip(), s,count=1,flags=re.S)
-s=s.replace('<section class="wrap charts">', open('sat_trfsec.txt').read() + '<section class="wrap charts">')
+s=s.replace('<section class="wrap charts">', open('sat_insight.txt').read()+open('sat_trfsec.txt').read() + '<section class="wrap charts">')
 assert 'class="wrap tsec"' in s
 head, rest = s.split('<script src="https://unpkg.com/deck.gl@9.2.5/dist.min.js"></script>',1)
 js = rest.split('<script>\n{\n',1)[1].rsplit('}\n</script>',1)[0]
