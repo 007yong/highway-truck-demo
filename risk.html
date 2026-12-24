@@ -24,6 +24,7 @@ input.t.bad{border-color:var(--red)}
 .res{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
 .big{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
 .lvl{display:inline-block;font-size:15px;font-weight:800;padding:4px 12px;border-radius:999px;margin-bottom:8px}
+.vs{margin:0 0 8px!important;font-size:14.5px!important;color:#d1d5db}.vs b{color:#fff}.vs small{color:#9aa3ad;font-size:12.5px}
 .trip{font-size:18px;font-weight:800;margin:2px 0 4px}
 .mult{font-size:80px;font-weight:900;line-height:1;margin:4px 0 6px}
 .big p{margin:6px 0;font-size:15.5px;line-height:1.55}.mute{color:var(--mute)}
@@ -63,7 +64,7 @@ body.embed .grid{grid-template-columns:330px 1fr}body.embed label.l{margin:10px 
 <label class="ck"><input type="checkbox" id="rs" checked> 2시간 운전마다 휴게소에서 15분 쉬기</label>
 </div>
 <div><div class="res">
-<div class="big" aria-live="polite"><span class="lvl" id="lvl">—</span><div class="trip" id="trip">—</div><div class="mult" id="mult">×—</div>
+<div class="big" aria-live="polite"><span class="lvl" id="lvl">—</span><p class="vs" id="vs">—</p><div class="trip" id="trip">—</div><div class="mult" id="mult">×—</div>
 <p class="mute" id="base" style="margin-top:-2px">—</p><p id="sum">—</p><p class="mute" id="wst">—</p>
 <div class="bar"><i id="pin" style="left:0"></i></div><div class="scale"><span>×0.25</span><span>×0.5</span><span>×1 평균</span><span>×2</span><span>×4</span><span>×8+</span></div>
 <div class="parts"><div><b id="p1">—</b><span>지나는 시각</span></div><div><b id="p2">—</b><span>날씨</span></div><div><b id="p3">—</b><span>지나는 구간</span></div><div><b id="p4">—</b><span>경로 평균</span></div></div></div>
@@ -109,6 +110,7 @@ function geom(nodes){const out=[];const push=q=>{const l=out[out.length-1];if(!l
  return out;}
 function plan(){const o=PL[st.o],d=PL[st.d];if(!o||!d||o===d)return null;const p=path(o[2],d[2]);if(!p)return null;
  const pts=geom(p.nodes),segs=[];for(let i=0;i<pts.length-1;i++){const L=km(pts[i],pts[i+1]);if(L>0)segs.push({a:pts[i],b:pts[i+1],L,rr:(pts[i][2]+pts[i+1][2])/2,r:pts[i][3],k0:pts[i][4],k1:pts[i+1][4]});}
+ if(segs.reduce((s,x)=>s+x.L,0)<3)return {short:true};
  return {o,d,p,segs,acc:p.acc0+p.acc1,hw:segs.reduce((s,x)=>s+x.L,0)};}
 function sim(P,h0){const v=st.vh==='trk'?80:100,wx=wxf(st.wx);let t=(P.p.acc0)/50,drive=t,S=0,Sf=0,Sr=0,Wt=0,T0=0,T1=0,used=new Set();const rests=[],run=[];
  for(const s of P.segs){const R=G.routes[s.r];
@@ -153,12 +155,14 @@ function drawStrip(P,S,W){const sv=$('sp');sv.innerHTML='';const Wd=1000,L=10,R=
  E(sv,'text',{x:Wd-R,y:110,fill:'#9aa3ad','font-size':12,'text-anchor':'end'},`${Math.round(tot)}km`);}
 function draw(){$('hho').value=String(st.h).padStart(2,'0')+'시';$('o').value=st.o;$('d').value=st.d;
  const P=plan();$('o').classList.toggle('bad',!PL[st.o]);$('d').classList.toggle('bad',!PL[st.d]);
- if(!P){$('er').textContent=!PL[st.o]||!PL[st.d]?'목록에 있는 도시나 IC 이름을 골라 주세요.':'두 곳을 잇는 고속도로 경로를 찾지 못했습니다.';return;}$('er').textContent='';
+ const dim=v=>['.res','.row2','.strip'].forEach(c=>{const e=document.querySelector(c);if(e)e.style.opacity=v;});
+ if(!P||P.short){dim(.3);$('er').textContent=P&&P.short?'두 곳이 너무 가까워 지나는 고속도로 구간이 거의 없습니다.':!PL[st.o]||!PL[st.d]?`"${!PL[st.o]?st.o:st.d}"을(를) 찾지 못했습니다. 도시나 IC 이름을 다시 쳐 보세요 (예: 원주, 판교).`:'두 곳을 잇는 고속도로 경로를 찾지 못했습니다.';return;}$('er').textContent='';dim(1);
  const S=sim(P,st.h),m=S.avg,[lv,col]=level(m),W=worst(S.run);
- $('lvl').textContent='위험 '+lv;$('lvl').style.background=col;$('lvl').style.color=m<1.5?'#111':'#fff';
+ $('lvl').textContent='위험 '+lv;
+ $('vs').innerHTML=`<b>고속도로 전체 평균</b>(2023~2025년, 차 100만 대당 사고 ${D.R0.toFixed(2)}건)보다 <b>${m>=1?fx(m).slice(1)+'배 높음':Math.round((1-m)*100)+'% 낮음'}</b><br><small>낮음 ×0.75 미만 · 보통 ×1.5 미만 · 높음 ×3 미만 · 매우 높음 ×3 이상</small>`;$('lvl').style.background=col;$('lvl').style.color=m<1.5?'#111':'#fff';
  $('trip').textContent=`${P.o[0]} → ${P.d[0]} · ${WD[st.wd]} ${String(st.h).padStart(2,'0')}시 출발 · ${st.wx}`;
  $('mult').textContent=fx(m);$('mult').style.color=col;
- $('base').innerHTML=`기준 ×1 = 2023~2025년 고속도로 전체 평균(차 100만 대당 사고 ${D.R0.toFixed(2)}건) → 이 운행은 약 <b style="color:#fff">${(D.R0*m).toFixed(2)}건</b>`;
+ $('base').innerHTML=`이 운행 조건이면 차 100만 대당 사고 약 <b style="color:#fff">${(D.R0*m).toFixed(2)}건</b> (평균 ${D.R0.toFixed(2)}건 × ${fx(m).slice(1)})`;
  $('sum').innerHTML=`고속도로 <b>${Math.round(P.hw)}km</b>${P.acc>2?` (+ 일반도로 약 ${Math.round(P.acc)}km)`:''} · 약 <b>${hm(S.t)}</b>${S.rests.length?` (휴게 ${S.rests.length}회 포함)`:''} · 도착 <b>${clock(st.wd,st.h+S.t)}</b>`;
  if(W){const a=S.run[W.i],b=S.run[W.j-1],R=G.routes[a.s.r].n.split(',')[0].replace(/\(.*\)/,'');const k0=Math.round(Math.min(a.s.k0,b.s.k1)),k1=Math.round(Math.max(a.s.k0,b.s.k1)),kk=isFinite(k0)&&isFinite(k1)?` ${k0}~${k1}km`:'';
   $('wst').innerHTML=`가장 위험한 곳: <b style="color:#fff">${R}${kk} 부근</b>, ${clock(st.wd,a.c).slice(2)} 통과 · <b style="color:${level(W.v)[1]}">${fx(W.v)}</b>`;}
@@ -169,14 +173,22 @@ function draw(){$('hho').value=String(st.h).padStart(2,'0')+'시';$('o').value=s
   vb.innerHTML=`<span class="lvl" style="background:#ef4444;color:#fff">화물차 운전자라면</span><div class="n2"><div><b>${fx(S.taas[0])}</b><span class="mute">통행량 대비 가해 사고<br>(승용차 대비, 운행 시간대 평균)</span></div><div><b>${fx(S.taas[1])}</b><span class="mute">그 사고의 사망자<br>(승용차 대비)</span></div></div><p style="margin-top:4px">${S.rests.length?'<b>추천 휴게</b> (2시간 운전마다 15분)':'이 운행은 2시간 안쪽이라 정해진 휴게가 없습니다.'}</p>${rl}`;}
  else vb.innerHTML=`<span class="lvl" style="background:#60a5fa;color:#111">승용차 등</span><p style="font-size:16.5px">같은 경로·시각이라도 <b>화물차가 낀 사고는 사망자가 통행량 대비 약 4배</b>입니다(TAAS). 대형차 사각지대와 긴 제동거리를 고려해 <b>충분한 차간거리</b>를 두세요.</p><p class="mute">평균 위험은 차종을 구분하지 않은 전체 교통류 기준입니다. 속도는 100km/h로 가정했습니다.</p>`;
  drawMap(P,S,W);drawDep(P,m);drawStrip(P,S,W);}
-const setOD=()=>{const o=$('o').value.trim(),d=$('d').value.trim();st.o=o;st.d=d;draw();};
-$('o').addEventListener('change',setOD);$('d').addEventListener('change',setOD);
+// 이름을 줄여 쳐도 찾는다: '원주' → 원주시, '판교' → 판교IC, '서울특별시' → 서울
+const NAMES=G.P.map(p=>p[0]);
+function resolve(t){t=(t||'').replace(/\s+/g,'');if(!t)return t;if(PL[t])return t;
+ const b=t.replace(/(특별자치시|특별시|광역시|나들목|톨게이트|TG|IC|시)$/i,'');
+ for(const c of [b,b+'시',b+'IC',b+'TG'])if(PL[c])return c;
+ const pre=NAMES.filter(n=>n.startsWith(b));if(pre.length){pre.sort((x,y)=>(PL[x][1]==='c'?0:1)-(PL[y][1]==='c'?0:1)||x.length-y.length);return pre[0];}
+ const inc=NAMES.filter(n=>n.includes(b));if(b.length>=2&&inc.length){inc.sort((x,y)=>(PL[x][1]==='c'?0:1)-(PL[y][1]==='c'?0:1)||x.length-y.length);return inc[0];}
+ return t;}
+const setOD=()=>{st.o=resolve($('o').value);st.d=resolve($('d').value);draw();};
+['o','d'].forEach(id=>{$(id).addEventListener('change',setOD);$(id).addEventListener('keydown',e=>{if(e.key==='Enter')setOD();});});
 $('sw').onclick=()=>{[st.o,st.d]=[st.d,st.o];draw();};
 document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{[st.o,st.d]=PRE[+b.dataset.i];draw();});
 $('wd').onchange=e=>{st.wd=+e.target.value;draw();};$('hh').oninput=e=>{st.h=+e.target.value;draw();};$('rs').onchange=e=>{st.rest=e.target.checked;draw();};
 document.querySelectorAll('#wx button').forEach(b=>b.onclick=()=>{st.wx=b.dataset.v;document.querySelectorAll('#wx button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
 document.querySelectorAll('#vh button').forEach(b=>b.onclick=()=>{st.vh=b.dataset.v;document.querySelectorAll('#vh button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
 const q=new URLSearchParams(location.search);if(q.get('embed'))document.body.classList.add('embed');
-if(q.get('o')&&PL[q.get('o')])st.o=q.get('o');if(q.get('d')&&PL[q.get('d')])st.d=q.get('d');if(q.get('h'))st.h=Math.max(0,Math.min(23,+q.get('h')||0));
+if(q.get('o')&&PL[resolve(q.get('o'))])st.o=resolve(q.get('o'));if(q.get('d')&&PL[resolve(q.get('d'))])st.d=resolve(q.get('d'));if(q.get('h'))st.h=Math.max(0,Math.min(23,+q.get('h')||0));
 $('wd').value=st.wd;$('hh').value=st.h;draw();
 </script></body></html>
