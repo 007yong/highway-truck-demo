@@ -1,7 +1,7 @@
 #gl{position:absolute;inset:0}
 .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:22px}
 #map.navmode .maplibregl-ctrl-bottom-right,#map.navmode .maplibregl-ctrl-bottom-left{display:none}
-.rank{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#e6261f;color:#fff;font:800 14px/1 Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.5);padding:0}
+.rank{min-width:34px;height:24px;border-radius:5px;border:2px solid #fff;background:#0d2a6b;font-size:12px!important;padding:0 5px!important;color:#fff;font:800 14px/1 Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.5);padding:0}
 .tip .maplibregl-popup-content{font:13px/1.4 Figtree,"Apple SD Gothic Neo",system-ui,sans-serif;border-radius:6px;padding:8px 10px;color:#111}
 .keybox{margin-top:10px;border:2px solid var(--line);border-radius:6px;padding:8px 12px;font-size:14px}
 .keybox summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}

@@ -115,6 +115,9 @@ function initMap() {
       'circle-color': ['get', 'col'], 'circle-opacity': ['case', ['==', ['get', 's'], 0], 0.35, 0.95],
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 2.6], 10, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 4], 14, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 6], 17, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 9]],
       'circle-stroke-color': ['match', ['get', 'dd'], [2, 3], '#e6261f', 1, '#ff8a00', '#ffffff'], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'dd'], [2, 3], 1.6, 1, 1.3, 0.6], 12, ['match', ['get', 'dd'], [2, 3], 2.6, 1, 2.2, 1.4]], 'circle-pitch-alignment': 'map'}});
+    map.addLayer({id: 'dots-n', type: 'symbol', source: 'dots', minzoom: 9.5, filter: ['>', ['get', 'nc'], 0],
+      layout: {visibility: 'none', 'text-field': ['to-string', ['get', 'nc']], 'text-font': TEXT, 'text-size': ['interpolate', ['linear'], ['zoom'], 9.5, 11, 14, 14], 'text-offset': [0, -1.05], 'text-anchor': 'bottom', 'text-allow-overlap': false, 'text-padding': 1},
+      paint: {'text-color': ['match', ['get', 'dd'], [2, 3], '#ff5a52', '#ffb35c'], 'text-halo-color': 'rgba(0,0,0,0.9)', 'text-halo-width': 1.6, 'text-opacity': ['case', ['==', ['get', 's'], 0], 0.35, 1]}});
     makeIcons();
     map.addLayer({id: 'stn', type: 'symbol', source: 'stn', layout: {visibility: 'none', 'icon-image': 'ic-stn', 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 0.75, 14, 0.9], 'icon-allow-overlap': true, 'icon-ignore-placement': true}});
     map.addLayer({id: 'rest', type: 'symbol', source: 'rest', minzoom: 8, layout: {visibility: 'none', 'icon-image': ['case', ['==', ['get', 'k'], 1], 'ic-sleep', 'ic-rest'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.38, 12, 0.55, 15, 0.7], 'icon-allow-overlap': true}});
@@ -145,7 +148,8 @@ function initMap() {
   });
   const setMode = m => { mode3d = m; $('v3d').setAttribute('aria-pressed', m); $('vtop').setAttribute('aria-pressed', !m); map.easeTo({pitch: m ? 50 : 0, bearing: m ? map.getBearing() || -10 : 0, duration: 700}); };
   $('v3d').onclick = () => setMode(true); $('vtop').onclick = () => setMode(false);
-  const LAY = {vacc: ['dots', 'dots-both'], vtrk: ['avc', 'avc-t'], vstn: ['stn', 'stn-t'], vrest: ['rest', 'rest-t']};
+  const LAY = {vacc: ['dots', 'dots-both', 'dots-n'], vtrk: ['avc', 'avc-t'], vstn: ['stn', 'stn-t'], vrest: ['rest', 'rest-t']};
+  $('vrank').onclick = () => { const on = $('vrank').getAttribute('aria-pressed') !== 'true'; $('vrank').setAttribute('aria-pressed', on); render(); };
   window.accOn = () => { if (!ready || $('vacc').getAttribute('aria-pressed') === 'true') return; LAY.vacc.forEach(id => map.setLayoutProperty(id, 'visibility', 'visible')); $('vacc').setAttribute('aria-pressed', true); drawLgd(); };
   const autoOn = e => { if (e.target.closest('aside, #top, #daily, .rank')) setTimeout(accOn, 0); };
   document.addEventListener('click', autoOn); document.addEventListener('change', autoOn);
@@ -168,11 +172,12 @@ function initMap() {
 function drawMap(rows, all, top) {
   if (!ready) return;
   const selRows = sel ? new Set((all.find(b => b.k === sel) || {rows: []}).rows) : null;
-  map.getSource('dots').setData(fc(rows.map(r => pt([r.lon, r.lat], {i: r.i, col: WCOL[r.w] || '#888888', s: selRows ? (selRows.has(r) ? 2 : 0) : 1, dd: (r.dead > 0 ? 2 : 0) + (r.inj > 0 ? 1 : 0)}))));
+  map.getSource('dots').setData(fc(rows.map(r => pt([r.lon, r.lat], {i: r.i, col: WCOL[r.w] || '#888888', s: selRows ? (selRows.has(r) ? 2 : 0) : 1, dd: (r.dead > 0 ? 2 : 0) + (r.inj > 0 ? 1 : 0), nc: r.dead + r.inj}))));
   map.getSource('sel').setData(fc(!drive && st.route >= 0 && GEO.nav[st.route] ? [line(GEO.nav[st.route].p.map(q => [q[0], q[1]]))] : []));
   marks.forEach(m => m.remove());
-  marks = top.slice(0, 5).map((b, i) => {
-    const el = document.createElement('button'); el.className = 'rank'; el.textContent = i + 1; el.title = bname(b) + ' · ' + b.n + '건';
+  const rankOn = $('vrank')?.getAttribute('aria-pressed') === 'true';
+  marks = (rankOn ? top.slice(0, 5) : []).map((b, i) => {
+    const el = document.createElement('button'); el.className = 'rank'; el.textContent = (i + 1) + '위'; el.title = bname(b) + ' · ' + b.n + '건';
     el.onclick = ev => { ev.stopPropagation(); pick(b.k, true); };
     return new maplibregl.Marker({element: el, anchor: 'bottom', offset: [0, -6]}).setLngLat([b.lon, b.lat]).addTo(map);
   });
@@ -198,11 +203,12 @@ function makeIcons() {
 // 켜진 레이어만 보여 주는 지도 범례
 function drawLgd() {
   const el = $('lgd'); if (!el) return; const on = b => $(b)?.getAttribute('aria-pressed') === 'true'; const h = [];
-  if (on('vacc')) h.push('<b>사고 1건 = 점 하나</b>' + ['맑음', '흐림', '비', '눈', '안개'].map(w => `<span><i style="background:${WCOL[w]}"></i>${w}</span>`).join('') + '<span class="sm">점 안쪽 색 = 사고 기록 날씨 · 테두리 = 피해</span>' + sevLgd());
+  if (on('vacc')) h.push('<b>사고 1건 = 점 하나</b>' + ['맑음', '흐림', '비', '눈', '안개'].map(w => `<span><i style="background:${WCOL[w]}"></i>${w}</span>`).join('') + '<span class="sm">점 안쪽 색 = 사고 기록 날씨 · 테두리 = 피해</span>' + sevLgd() + '<span class="sm">점 위 숫자 = 사상자 수(사망+부상, 확대하면 보임)</span>');
+  if (on('vrank')) h.push('<b><i class="sq" style="background:#0d2a6b">1위</i>사고 다발 1km 구간 1~5위</b><span class="sm">지금 필터 조건에서 사고가 가장 많은 구간 · 누르면 그 구간으로 이동</span>');
   if (on('vtrk')) h.push('<b>화물차 통행량 측정 지점</b><span class="sm"><i class="lg" style="background:#f59e0b"></i>클수록 하루 화물차가 많음</span><span class="sm"><i style="background:#fde0c5"></i>→<i style="background:#7c2d12"></i> 진할수록 화물차 비율 높음</span>');
   if (on('vstn')) h.push('<b><img src="data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="#dff3ff" stroke="#0d2a6b" stroke-width="2.5"/><path d="M20 15v16M14 32h12M10 12h20M20 12v3" stroke="#0d2a6b" stroke-width="2.4" stroke-linecap="round"/><path d="M6.6 14.6a3.4 3.4 0 0 1 6.8 0zM26.6 14.6a3.4 3.4 0 0 1 6.8 0zM20 7l7 2-7 2z" fill="#0d2a6b"/></svg>') + '" alt="">기상청 관측소</b><span class="sm">사고마다 가장 가까운 관측소의 그 시각 관측값을 씀</span>');
   if (on('vrest')) h.push('<b><i class="sq" style="background:#1f6b45">휴</i>휴게소 <i class="sq" style="background:#6d28d9">쉼</i>졸음쉼터</b><span class="sm">확대하면 보임</span>');
-  el.innerHTML = h.map(x => `<div>${x}</div>`).join('') || '<div class="sm">위 버튼으로 사고·화물차 통행량·관측소·휴게소를 켜세요</div>';
+  el.innerHTML = h.map(x => `<div>${x}</div>`).join('') || '<div class="sm">위 버튼으로 사고·다발 구간·화물차 통행량·관측소·휴게소를 켜세요</div>';
 }
 
 function sevLgd() {
