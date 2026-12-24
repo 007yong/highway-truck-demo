@@ -64,13 +64,14 @@ input[type=date]{width:100%;min-height:44px;font:inherit;font-size:15px;padding:
 .tfc[hidden]{display:none}
 .tfc b{display:block;margin-bottom:4px}
 .tfr{display:flex;align-items:center;gap:6px}
-.tfr select{font:inherit;padding:3px 4px;border-radius:5px;border:1px solid #bbb;background:#fff;color:#111}
-.tfr input{width:130px;accent-color:#ef4444}
+.tfr select{width:auto;min-width:0;font:inherit;padding:3px 4px;border-radius:5px;border:1px solid #bbb;background:#fff;color:#111}
+.tfr input{width:110px;accent-color:#ef4444}
 .tfr output{font-weight:800;min-width:34px}
 .tfr button{width:32px;height:28px;border-radius:6px;border:1.5px solid #111;background:#111;color:#fff;cursor:pointer;font-size:12px}
 #map.navmode .tfc{display:none}
 .lgd i.ln{width:18px;height:6px;border-radius:3px;border:0}
 @media(max-width:700px){.tfr input{width:90px}}
+.tfd{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px}.tfd label{font-weight:700;color:#333;white-space:nowrap}.tfd input{width:140px;min-width:0;height:auto;font:inherit;padding:2px 4px;border-radius:5px;border:1px solid #bbb;background:#fff;color:#111}.tfd button{border:0;background:none;color:#777;cursor:pointer;font-size:13px;padding:0 2px}
 .tfn{margin-top:5px;font-size:12.5px;color:#222}.tfn small{color:#777}.tfn .dd{color:#d11a12;font-weight:700}.tfn .jj{color:#d96a00;font-weight:700}
 .tfn b{display:inline;margin:0}
 

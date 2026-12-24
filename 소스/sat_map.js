@@ -166,7 +166,7 @@ function initMap() {
   window.accOn = () => { if (!ready || $('vacc').getAttribute('aria-pressed') === 'true') return; LAY.vacc.forEach(id => map.setLayoutProperty(id, 'visibility', 'visible')); $('vacc').setAttribute('aria-pressed', true); drawLgd(); };
   const autoOn = e => { if (e.target.closest('aside, #top, #daily, .rank')) setTimeout(accOn, 0); };
   document.addEventListener('click', autoOn); document.addEventListener('change', autoOn);
-  Object.entries(LAY).forEach(([b, ids]) => { $(b).onclick = () => { if (!ready) return; const on = $(b).getAttribute('aria-pressed') !== 'true'; ids.forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); $(b).setAttribute('aria-pressed', on); if (b === 'vtrk') setDots(); drawLgd(); }; });
+  Object.entries(LAY).forEach(([b, ids]) => { $(b).onclick = () => { if (!ready) return; const on = $(b).getAttribute('aria-pressed') !== 'true'; ids.forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); $(b).setAttribute('aria-pressed', on); if (b === 'vtrk') { setDots(); if (on && wx.k) wxToTf(); } drawLgd(); }; });
   $('vfx').onclick = () => { fxOn = !fxOn; $('vfx').setAttribute('aria-pressed', fxOn); fx.set(fxKind()); };
   const EX = [1.5, 2.5, 1, 0];
   $('vex').onclick = () => { exag = EX[(EX.indexOf(exag) + 1) % EX.length]; $('vex').textContent = exag ? '지형 ×' + exag : '지형 끔'; map.setTerrain(exag ? {source: 'dem', exaggeration: exag} : null); $('nvTer').textContent = exag ? '지형 켬' : '지형 끔'; $('nvTer').setAttribute('aria-pressed', !!exag); };

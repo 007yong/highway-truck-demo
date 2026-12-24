@@ -6,9 +6,27 @@ const WXD = (() => {
   return {u, H, hours: d.hours, stns: d.stns, N: d.stns.length};
 })();
 const pad2 = n => String(n).padStart(2, '0');
+// 모든 시각의 관측값: 달마다 파일 하나(wx/YYYYMM.bin.gz), 필요할 때만 받는다
+const WXM = {};
+function wxMonth(ym) {
+  if (ym in WXM) return Promise.resolve(WXM[ym] instanceof Promise ? WXM[ym] : WXM[ym]);
+  return WXM[ym] = fetch(`wx/${ym}.bin.gz`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(async b => {
+    let u = new Uint8Array(b);
+    if (u[0] === 0x1f && u[1] === 0x8b) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    return WXM[ym] = u;
+  }).catch(() => (WXM[ym] = null));
+}
+function wxRow(k) {
+  const i = WXD.H[k], L = WXD.N * 5;
+  if (i != null) return WXD.u.subarray(i * L, (i + 1) * L);
+  const m = WXM[k.slice(0, 6)];
+  if (m instanceof Uint8Array) { const o = ((+k.slice(6, 8) - 1) * 24 + +k.slice(8, 10)) * L; return o + L <= m.length ? m.subarray(o, o + L) : null; }
+  return m === null ? null : undefined;
+}
+const keyTxt = k => `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)} ${(+k.slice(8, 10) + 23) % 24}~${+k.slice(8, 10) || 24}시`;
 function hourKey(date, h, m) { const t = new Date(`${date}T${pad2(h)}:${pad2(m)}:00`); if (m > 0) t.setHours(t.getHours() + 1); t.setMinutes(0); return `${t.getFullYear()}${pad2(t.getMonth() + 1)}${pad2(t.getDate())}${pad2(t.getHours())}`; }
-function stWx(i, j) {
-  const o = (i * WXD.N + j) * 5, u = WXD.u;
+function stWx(row, j) {
+  const o = j * 5, u = row;
   return {ta: u[o] === 255 ? null : u[o] - 64, rn: u[o + 1] === 255 ? null : u[o + 1] / 4, vis: u[o + 2] === 255 ? null : u[o + 2] / 10, sd: u[o + 3] & 1, ice: u[o + 3] & 4, wc: u[o + 4] === 255 ? null : u[o + 4]};
 }
 function wxIcon(w, hour) {
@@ -19,7 +37,7 @@ function wxIcon(w, hour) {
   if (w.vis != null && w.vis < 5) return '🌁';
   return hour >= 6 && hour <= 18 ? '☀️' : '🌙';
 }
-const wx = {i: null, mode: 'rain', icons: true, acc: null, mk: [], img: null};
+const wx = {i: null, k: null, row: null, pend: null, mode: 'rain', icons: true, acc: null, mk: [], img: null};
 const WXB = [124.3, 33.0, 130.1, 38.75];
 const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
 const RAMP = {
@@ -45,10 +63,10 @@ function landMask(W, H) {
 function drawWxImage() {
   if (!ready) return;
   const src = map.getSource('wxc');
-  if (wx.i == null || wx.mode === 'off') { map.setLayoutProperty('wxc', 'visibility', 'none'); return; }
+  if (wx.i == null || !wx.row || wx.mode === 'off') { map.setLayoutProperty('wxc', 'visibility', 'none'); return; }
   const W = 240, H = 300, R = RAMP[wx.mode], c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), img = g.createImageData(W, H);
-  const pts = []; WXD.stns.forEach((s, j) => { const v = R.f(stWx(wx.i, j)); const p = GEO.stn[s]; if (v != null && p) pts.push([p[1], p[2], v]); });
+  const pts = []; WXD.stns.forEach((s, j) => { const v = R.f(stWx(wx.row, j)); const p = GEO.stn[s]; if (v != null && p) pts.push([p[1], p[2], v]); });
   const y0 = merc(WXB[3]), y1 = merc(WXB[1]);
   for (let py = 0; py < H; py++) {
     const my = y0 - (py + 0.5) / H * (y0 - y1), lat = (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180 / Math.PI, cl = Math.cos(lat * Math.PI / 180);
@@ -69,34 +87,39 @@ function drawWxImage() {
 function drawWxMarks() {
   wx.mk.forEach(m => m.remove()); wx.mk = [];
   if (wx.i == null || !wx.icons) return;
-  const hour = +WXD.hours[wx.i].slice(8, 10);
+  if (!wx.row) return;
+  const hour = +wx.k.slice(8, 10);
   WXD.stns.forEach((s, j) => {
-    const w = stWx(wx.i, j), p = GEO.stn[s]; if (!p || w.ta == null) return;
+    const w = stWx(wx.row, j), p = GEO.stn[s]; if (!p || w.ta == null) return;
     const el = document.createElement('div'); el.className = 'wxmk';
     el.innerHTML = `<span>${wxIcon(w, hour)}</span><b>${w.ta}°</b>${w.rn > 0 ? `<i>${w.rn}mm</i>` : ''}`;
     el.title = `${p[0]} · 기온 ${w.ta}℃ · 강수 ${w.rn ?? '–'}mm/h · 시정 ${w.vis ?? '–'}km${w.sd ? ' · 적설' : ''}${w.ice ? ' · 지면 0℃ 이하' : ''}`;
     wx.mk.push(new maplibregl.Marker({element: el, anchor: 'center'}).setLngLat([p[1], p[2]]).addTo(map));
   });
 }
-function wxShow(i, acc) {
-  if (i == null) return;
-  wx.i = i; wx.acc = acc || null;
-  const k = WXD.hours[i], when = `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)} ${+k.slice(8, 10) - 1}~${+k.slice(8, 10)}시`;
-  $('wxp').hidden = false; $('wxT').textContent = when;
+function wxShow(i, acc) { if (i != null) wxShowKey(WXD.hours[i], acc); }
+function wxShowKey(k, acc, fromTf) {
+  if (!k) return;
+  const row = wxRow(k);
+  $('wxp').hidden = false;
+  if (row === undefined) { wx.pend = k; $('wxT').textContent = keyTxt(k) + ' · 불러오는 중'; wxMonth(k.slice(0, 6)).then(() => { if (wx.pend === k) wxShowKey(k, acc, fromTf); }); return; }
+  wx.pend = null; wx.k = k; wx.row = row; wx.i = WXD.H[k] ?? -1; wx.acc = acc || null;
+  $('wxT').textContent = keyTxt(k) + (row ? '' : ' · 관측 자료 없음');
   const same = R.filter(r => hourKey(r.date, r.hour, r.min) === k);
-  $('wxA').innerHTML = same.length ? `이 시간에 난 사고 <b>${same.length}</b>건: ` + same.slice(0, 4).map(r => `${esc(D.dict.route[r.route])} ${r.km}km`).join(', ') + (same.length > 4 ? ' 외' : '') + (acc ? `<br><span>${obsTxt(acc)}</span>` : '') : '';
+  $('wxA').innerHTML = same.length ? `이 시간에 난 사고 <b>${same.length}</b>건: ` + same.slice(0, 4).map(r => `${esc(D.dict.route[r.route])} ${r.km}km`).join(', ') + (same.length > 4 ? ' 외' : '') + (acc ? `<br><span>${obsTxt(acc)}</span>` : '') : (fromTf ? '<span>이 시간에는 사고가 없었습니다</span>' : '');
   document.querySelectorAll('#wxp [data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === wx.mode));
   $('wxLeg').innerHTML = wx.mode === 'off' ? '' : `<span>${RAMP[wx.mode].unit}</span>` + RAMP[wx.mode].stops.filter((_, n) => n % Math.ceil(RAMP[wx.mode].stops.length / 5) === 0 || n === RAMP[wx.mode].stops.length - 1).map(s => `<i style="background:rgba(${s[1].slice(0, 3).join(',')},${Math.max(0.35, s[1][3] / 255)})"></i><em>${s[0]}</em>`).join('');
   drawWxImage(); drawWxMarks(); fx.set(fxKind());
+  if (!fromTf && typeof wxToTf === 'function') wxToTf();
 }
 function wxFromAcc(r) { const i = WXD.H[hourKey(r.date, r.hour, r.min)]; if (i != null) wxShow(i, r); }
 function wxFromBin(b) { if (!b) return; const r = [...b.rows].sort((x, y) => (y.date + pad2(y.hour) + pad2(y.min)).localeCompare(x.date + pad2(x.hour) + pad2(x.min)))[0]; wxFromAcc(r); }
-function wxClose() { wx.i = null; wx.acc = null; $('wxp').hidden = true; wx.mk.forEach(m => m.remove()); wx.mk = []; if (ready) map.setLayoutProperty('wxc', 'visibility', 'none'); fx.set(fxKind()); }
+function wxClose() { wx.i = null; wx.k = null; wx.row = null; wx.pend = null; wx.acc = null; $('wxp').hidden = true; wx.mk.forEach(m => m.remove()); wx.mk = []; if (ready) map.setLayoutProperty('wxc', 'visibility', 'none'); fx.set(fxKind()); }
 function wxStep(dir) {
   // 지금 필터에 맞는 사고가 난 시각들 사이를 이동
   const ks = [...new Set(cur.rows.map(r => hourKey(r.date, r.hour, r.min)))].sort();
   if (!ks.length) return;
-  const curK = wx.i == null ? null : WXD.hours[wx.i];
+  const curK = wx.k;
   let n = curK == null ? (dir > 0 ? 0 : ks.length - 1) : ks.findIndex(k => dir > 0 ? k > curK : false);
   if (dir < 0 && curK != null) { n = -1; for (let q = ks.length - 1; q >= 0; q--) if (ks[q] < curK) { n = q; break; } }
   if (n < 0 || n >= ks.length) return;
@@ -109,7 +132,8 @@ function initWx() {
   document.querySelectorAll('#wxp [data-m]').forEach(b => b.onclick = () => { wx.mode = b.dataset.m; wxShow(wx.i, wx.acc); });
   $('wxIcon').onclick = () => { wx.icons = !wx.icons; $('wxIcon').setAttribute('aria-pressed', wx.icons); drawWxMarks(); };
   $('wxPrev').onclick = () => wxStep(-1); $('wxNext').onclick = () => wxStep(1); $('wxClose').onclick = wxClose;
-  $('vwx').onclick = () => wx.i == null ? (cur.top[0] ? wxFromBin(cur.top[0]) : wxStep(1)) : wxClose();
+  $('vwx').onclick = () => wx.i != null ? wxClose() : (typeof syncOn === 'function' && syncOn() && typeof tfOpenWx === 'function') ? tfOpenWx() : (cur.top[0] ? wxFromBin(cur.top[0]) : wxStep(1));
+  map.on('moveend', () => { if (wx.row && !wx.acc) fx.set(fxKind()); });
 }
 
 // weather effect: observed weather of the chosen accident first, then the filters, then the selected hot spot's most common recorded weather
@@ -123,11 +147,24 @@ function obsKind(o) {
 function fxKind() {
   if (!fxOn) return null;
   if (wx.acc) return obsKind(wx.acc.o);
+  if (wx.row) { const a = wxAgg(); if (a) return a; }
   if (st.obs.length === 1) return OBSFX[st.obs[0]];
   if (st.weather.length === 1) return st.weather[0];
   const b = sel && cur.all?.find(x => x.k === sel);
   if (b) { const c = {}; b.rows.forEach(r => c[r.w] = (c[r.w] || 0) + 1); return Object.keys(c).sort((x, y) => c[y] - c[x])[0]; }
   return null;
+}
+// 그 시각, 지금 화면 안 관측소들의 날씨로 효과를 고른다 (화면에 관측소가 적으면 전국)
+function wxAgg() {
+  const b = ready ? map.getBounds() : null, all = [], inv = [];
+  WXD.stns.forEach((s, j) => { const p = GEO.stn[s], o = stWx(wx.row, j); if (!p || o.ta == null) return; all.push(o); if (b && b.contains([p[1], p[2]])) inv.push(o); });
+  const L = inv.length >= 3 ? inv : all; if (!L.length) return null;
+  const wet = L.filter(o => o.rn > 0);
+  if (wet.length / L.length >= 0.25) { const rs = wet.map(o => o.rn).sort((x, y) => x - y), ta = wet.reduce((s, o) => s + o.ta, 0) / wet.length; return obsKind({rn: rs[rs.length >> 1], ta, vis: null, sd: 0}); }
+  const fog = L.filter(o => o.vis != null && o.vis < 1).length / L.length;
+  if (fog >= 0.25) return {k: '안개', l: 1.3};
+  if (L.filter(o => o.sd).length / L.length >= 0.5) return obsKind({rn: 0, vis: null, sd: 1});
+  return '맑음';
 }
 const SKY0 = {'sky-color': '#6fa3dc', 'horizon-color': '#dbe8f4', 'fog-color': '#e4ecf3', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.75, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 12, 0]};
 const SKY = {
@@ -196,10 +233,11 @@ const fx = (() => {
     set(k) {
       if (!cv) return;
       const l = k && typeof k === 'object' ? k.l : 1; k = k && typeof k === 'object' ? k.k : k;
-      $('wx').textContent = k ? (LABEL[k] || k) + (wx.acc ? ' · 기상청 관측 기준' : '') : '';
+      $('wx').textContent = k ? (wx.row && !wx.acc ? k + ' · 그 시각 화면 안 관측소 기준' : (LABEL[k] || k) + (wx.acc ? ' · 기상청 관측 기준' : '')) : '';
       if (ready) { try { map.setSky(k && SKY[k] ? SKY[k](l) : SKY0); } catch (e) {} }
       if (k === kind && Math.abs(l - lvl) < 0.05) return;
       kind = k; lvl = l; seed(); cancelAnimationFrame(raf); raf = 0; t0 = 0; frame(performance.now());
     }
   };
 })();
+window.__wx = wx;

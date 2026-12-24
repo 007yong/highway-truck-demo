@@ -49,7 +49,11 @@ const FLOW = DATA.flow;
 const WDN = ['월', '화', '수', '목', '금', '토', '일'];
 const FLOWCUT = [[100, '#22c55e', '원활'], [300, '#facc15', '보통'], [600, '#f97316', '많음'], [1000, '#ef4444', '매우 많음'], [1e9, '#7f1d1d', '최대']];
 const flowCol = ['step', ['get', 'v'], '#8b94a3', 0, '#22c55e', 100, '#facc15', 300, '#f97316', 600, '#ef4444', 1000, '#7f1d1d'];
-const tf = {wd: (new Date().getDay() + 6) % 7, h: new Date().getHours(), play: null};
+const tf = {wd: (new Date().getDay() + 6) % 7, h: new Date().getHours(), play: null, date: null};
+const dWd = d => (new Date(d + 'T12:00:00').getDay() + 6) % 7;
+const dAdd = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const tfKey = () => hourKey(tf.date, tf.h, 30);
+window.__tf = tf;
 let flowSeg = [];
 function buildFlow() {
   flowSeg = [];
@@ -80,15 +84,35 @@ function tfApply() {
   map.getSource('avc')?.setData(fc(FLOW.ids.map((id, si) => pt(FLOW.ll[si], {si, v: fv(si), lab: fv(si) < 0 ? '측정 없음' : `화물 ${nfmt(fv(si))}/시`}))));
   setDots(); drawLgd();
   $('tfH').value = tf.h; $('tfHo').textContent = String(tf.h).padStart(2, '0') + '시'; $('tfWd').value = tf.wd;
+  $('tfD').value = tf.date || '';
+  // 날짜가 있으면 전국 날씨도 같은 날짜·시각으로
+  if (tf.date && wx.i != null && syncOn() && wx.k !== tfKey() && wx.pend !== tfKey()) wxShowKey(tfKey(), null, true);
 }
+// 전국 날씨 → 시각 패널: 날씨 시각(정시 관측 = 앞 1시간)을 날짜·요일·시각으로 맞춘다
+window.wxToTf = () => {
+  if (!syncOn() || !wx.k) return;
+  const k = wx.k; let d = `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)}`, h = +k.slice(8, 10) - 1;
+  if (h < 0) { h = 23; d = dAdd(d, -1); }
+  tf.date = d; tf.h = h; tf.wd = dWd(d); tfApply();
+};
+// 화물차 통행량을 켠 채 전국 날씨를 열면: 고른 날짜, 없으면 이 요일·시각의 가장 최근 사고 날
+window.tfOpenWx = () => {
+  if (tf.date) { wxShowKey(tfKey(), null, true); return; }
+  const r = [...R].filter(x => dWd(x.date) === tf.wd && x.hour === tf.h).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (r) { wxFromAcc(r); return; }
+  let d = '2025-12-31'; while (dWd(d) !== tf.wd) d = dAdd(d, -1);
+  tf.date = d; tfApply(); wxShowKey(tfKey(), null, true);
+};
 window.tfSet = (wd, h) => { tf.wd = wd; tf.h = h; tfApply(); };
 function initFlowUI() {
   $('tfWd').innerHTML = WDN.map((w, i) => `<option value="${i}">${w}요일</option>`).join('');
-  $('tfWd').onchange = e => { tf.wd = +e.target.value; tfApply(); };
+  $('tfWd').onchange = e => { const n = +e.target.value; if (tf.date) tf.date = dAdd(tf.date, n - tf.wd); tf.wd = n; tfApply(); };
+  $('tfD').onchange = e => { const v = e.target.value; tf.date = v || null; if (v) tf.wd = dWd(v); tfApply(); if (v && wx.i == null) wxShowKey(tfKey(), null, true); };
+  $('tfDx').onclick = () => { tf.date = null; tfApply(); };
   $('tfH').oninput = e => { tf.h = +e.target.value; tfApply(); };
   $('tfPlay').onclick = () => {
     if (tf.play) { clearInterval(tf.play); tf.play = null; $('tfPlay').textContent = '▶'; $('tfPlay').setAttribute('aria-label', '시간 흐름 재생'); return; }
     $('tfPlay').textContent = '❚❚'; $('tfPlay').setAttribute('aria-label', '멈춤');
-    tf.play = setInterval(() => { tf.h = (tf.h + 1) % 24; if (tf.h === 0) tf.wd = (tf.wd + 1) % 7; tfApply(); }, 900);
+    tf.play = setInterval(() => { tf.h = (tf.h + 1) % 24; if (tf.h === 0) { tf.wd = (tf.wd + 1) % 7; if (tf.date) tf.date = dAdd(tf.date, 1); } tfApply(); }, 900);
   };
 }
