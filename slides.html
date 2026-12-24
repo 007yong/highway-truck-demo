@@ -113,7 +113,7 @@ aside.notes{display:none}
   <div class="bar"></div>
   <div class="src">고속도로 사고 × 관측 날씨 × 화물차 통행량 · 2023~2025<br>한국도로공사 사고·AVC 교통량 · 기상청 ASOS · 도로교통공단 TAAS</div>
   <div class="foot"><span>방향키 · 스페이스로 넘기기</span><span>1 / 8</span></div>
-<aside class="notes"><b class="t">1. 제목 · 15초</b>안녕하십니까. <span class="cue">[소속]</span>의 <span class="cue">[이름]</span>입니다. 오늘은 고속도로를 화물차 운전자의 &#x27;작업장&#x27;으로 보고, 언제·어디서·어떤 날씨에 위험한지를 데이터로 살펴본 &#x27;고속도로 화물차 운전자 안전 지도&#x27;를 소개하겠습니다.</aside></section>
+<aside class="notes"><b class="t">1. 제목 · 0:00–0:20</b>안녕하십니까. <span class="cue">[소속]</span>의 <span class="cue">[이름]</span>입니다. 오늘은 고속도로를 화물차 운전자의 &#x27;작업장&#x27;으로 보고, 언제·어디서·어떤 날씨에 위험한지를 데이터로 살펴본 &#x27;고속도로 화물차 운전자 안전 지도&#x27;를 소개하겠습니다. 문제, 데이터, 데모, 결과 순서로 7분 동안 말씀드리겠습니다.</aside></section>
 <section class="slide v" aria-label="2 문제">
   <p class="kick">문제</p>
   <h2>고속도로는 화물차 운전자의 작업장이다</h2>
@@ -133,7 +133,7 @@ aside.notes{display:none}
     </div>
   </div>
   <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>2 / 8</span></div>
-<aside class="notes"><b class="t">2. 문제 · 35초</b>2023년부터 3년 동안 고속국도 인명피해 사고 1만 5천여 건 가운데 네 건 중 한 건은 화물차가 가해 차량이었습니다. 그런데 기존 사고 통계는 건수만 셉니다. 그 시간에 차가 얼마나 다녔는지, 실제 날씨가 어땠는지는 없습니다. 오른쪽 사례를 보시면, 순천완주선에서 새벽 5분 사이 사고 세 건이 났는데 기록에는 &#x27;맑음&#x27;으로 남아 있습니다. 그런데 그 시각 가장 가까운 관측소는 눈, 시정 180미터였습니다. 자료를 합쳐야 위험이 보입니다.</aside></section>
+<aside class="notes"><b class="t">2. 문제 · 0:20–1:00</b>2023년부터 3년 동안 고속국도 인명피해 사고 1만 5천여 건 가운데 네 건 중 한 건은 화물차가 가해 차량이었고, 사망자로 보면 절반이 넘는 52%였습니다. 그런데 기존 사고 통계는 건수만 셉니다. 그 시간에 차가 얼마나 다녔는지, 실제 날씨가 어땠는지는 없습니다. 오른쪽 사례를 보시면, 순천완주선에서 새벽 5분 사이 사고 세 건이 났는데 기록에는 &#x27;맑음&#x27;으로 남아 있습니다. 그런데 그 시각 가장 가까운 관측소는 눈, 시정 180미터였습니다. 자료를 합쳐야 위험이 보입니다.</aside></section>
 <section class="slide v" aria-label="3 데이터">
   <p class="kick">데이터</p>
   <h2>세 가지 자료를 시간·위치로 묶었다</h2>
@@ -146,12 +146,12 @@ aside.notes{display:none}
     <div class="box"><b>지점 × 1시간 246만 칸</b>마다 "그때 그곳"의 통행량·날씨·사고를 붙임 → 사고를 <b>건수가 아니라 사고율</b>(통행량 100만 대당)로 비교<br><span style="font-size:22px;color:#fca5a5">+ 차종 비교는 도로교통공단 TAAS 고속국도 집계(가해 차종 × 시간대·날씨)</span></div>
   </div>
   <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>3 / 8</span></div>
-<aside class="notes"><b class="t">3. 데이터 · 25초</b>그래서 세 가지 공공데이터를 시간과 위치로 묶었습니다. 도로공사 사고 4,458건, 기상청 관측소 97곳의 시간별 관측값, 그리고 도로공사가 15분마다 세는 차종별 교통량 213곳입니다. 지점마다 한 시간 단위로 통행량·날씨·사고를 붙여 246만 칸을 만들었고, 사고를 건수가 아니라 &#x27;차 100만 대당 사고율&#x27;로 비교했습니다. 차종 비교는 도로교통공단 TAAS 자료로 했습니다.</aside></section>
+<aside class="notes"><b class="t">3. 데이터 · 1:00–1:30</b>그래서 세 가지 공공데이터를 시간과 위치로 묶었습니다. 도로공사 사고 4,458건, 기상청 관측소 97곳의 시간별 관측값, 그리고 도로공사가 15분마다 세는 차종별 교통량 213곳입니다. 지점마다 한 시간 단위로 통행량·날씨·사고를 붙여 246만 칸을 만들었고, 사고를 건수가 아니라 &#x27;차 100만 대당 사고율&#x27;로 비교했습니다. 차종 비교는 도로교통공단 TAAS 자료로 했습니다.</aside></section>
 <section class="slide demo" data-frame="index.html#map" aria-label="4 데모">
   <div class="cap"><b>데모</b><span class="st">① <i>다발 구간</i> ② <i>화물차 통행량</i> + <i>사고</i> → ▶ 재생 ③ 사고 점 클릭</span><span style="margin-left:auto;margin-right:250px;color:#6b7280;font-size:16px">데모 조작 중엔 오른쪽 ▶ 버튼으로 다음 장</span></div>
   <div class="ph"><span>데모를 불러오는 중…</span><img src="demo_shot.jpg" alt="데모 화면: 요일·시각별 화물차 통행량으로 칠한 고속도로와 그 시각 사고"></div>
-<aside class="notes"><b class="t">4. 데모 · 1분 20초</b>직접 보여드리겠습니다. <span class="cue">[다발 구간 클릭]</span> 붉게 빛나는 곳이 사고가 몰린 구간입니다. <span class="cue">[다발 구간 끄고, 화물차 통행량 → 사고 클릭, ▶ 재생]</span> 도로 색은 그 요일·시각의 화물차 통행량이고, 점은 그 시각에 실제로 난 사고입니다. 시간을 돌려 보면 낮에는 화물차가 많아 도로가 붉고, 새벽에는 도로가 비지만 사고는 계속 납니다. <span class="cue">[■ 정지 후 사고 점 하나 클릭]</span> 사고를 누르면 그 사고의 시각과 관측 날씨, 사망·부상 인원이 나옵니다. <span class="cue">[오른쪽 위 ▶로 다음 장]</span></aside></section>
-<section class="slide demo" data-frame="risk.html?embed=1&amp;o=%EC%84%9C%EC%9A%B8&amp;d=%EB%B6%80%EC%82%B0&amp;h=2" aria-label="위험 계산기"><div class="cap"><b>위험 계산기</b><span class="st">출발지 → 도착지 · 출발 시각 · 날씨를 고르면 경로를 따라 <i>시간대</i> × <i>날씨</i> × <i>구간</i> 위험을 평균</span><span style="margin-left:auto;margin-right:250px;color:#6b7280;font-size:16px">오른쪽 ▶ 버튼으로 다음 장</span></div><div class="ph"><span>계산기를 불러오는 중…</span><img src="risk_shot.jpg" alt="경로 위험 계산기 화면"></div><aside class="notes"><b class="t">5. 위험 계산기 · 40초</b>이 결과로 경로 위험 계산기도 만들었습니다. 출발지와 도착지, 출발 시각을 고르면 경로를 따라 지나는 구간과 그 시각의 위험을 평균해 보여 줍니다. <span class="cue">[서울 → 부산, 새벽 2시 출발]</span> 서울에서 부산까지 새벽 2시에 출발하면 평균의 약 3배입니다. 지도에서 붉은 곳이 새벽에 지나는 구간이고, 오른쪽에는 2시간마다 쉴 휴게소를 추천합니다. <span class="cue">[출발 시각 막대에서 15시 클릭]</span> 같은 길을 오후 3시에 출발하면 위험이 4분의 1 수준으로 떨어집니다. 언제 출발하느냐, 즉 배차가 곧 위험이라는 뜻입니다.</aside></section>
+<aside class="notes"><b class="t">4. 데모 · 1:30–3:30</b>직접 보여 드리겠습니다. <span class="cue">[다발 구간 클릭]</span> 붉게 빛나는 곳이 통행량을 감안해도 사고가 몰린 구간입니다. 남해선 순천–부산 128km 부근, 서해안선 320km 부근은 평균의 3배가 넘습니다. <span class="cue">[다발 구간 끄고 → 화물차 통행량 → 사고 클릭 → ▶ 재생]</span> 도로 색은 그 요일·시각의 화물차 통행량이고, 점은 그 시각에 실제로 난 사고입니다. 시간을 돌려 보면 낮에는 화물차가 많아 도로가 붉고, 새벽에는 도로가 비지만 사고는 계속 납니다. 차는 적은데 사고가 난다는 것, 즉 차 한 대가 떠안는 위험이 새벽에 크다는 뜻입니다. <span class="cue">[■ 정지 → 사고 점 하나 클릭]</span> 사고를 누르면 그 사고의 시각과 가까운 관측소의 실제 날씨, 사망·부상 인원이 나옵니다. <span class="cue">[오른쪽 위 ▶]</span></aside></section>
+<section class="slide demo" data-frame="risk.html?embed=1&amp;o=%EC%84%9C%EC%9A%B8&amp;d=%EB%B6%80%EC%82%B0&amp;h=2" aria-label="위험 계산기"><div class="cap"><b>위험 계산기</b><span class="st"><i>×1</i> = 고속도로 전체 평균(차 100만 대당 0.29건) · 경로를 따라 <i>시간대</i> × <i>날씨</i> × <i>구간</i></span><span style="margin-left:auto;margin-right:250px;color:#6b7280;font-size:16px">오른쪽 ▶ 버튼으로 다음 장</span></div><div class="ph"><span>계산기를 불러오는 중…</span><img src="risk_shot.jpg" alt="경로 위험 계산기 화면"></div><aside class="notes"><b class="t">5. 위험 계산기 · 3:30–4:45</b>이 결과로 경로 위험 계산기도 만들었습니다. 출발지와 도착지, 출발 시각을 고르면 경로를 따라 지나는 구간과 그 시각의 위험을 평균해 보여 줍니다. 여기서 ×1은 3년간 고속도로 전체 평균, 차 100만 대당 0.29건입니다. <span class="cue">[서울 → 부산, 새벽 2시 출발]</span> 서울에서 부산까지 새벽 2시에 출발하면 약 ×3, 같은 수의 차가 지날 때 사고가 평균의 세 배 자주 난다는 뜻입니다. 아래 칸처럼 지나는 시각, 날씨, 구간의 배수를 곱한 값이고, 오른쪽에는 2시간마다 쉴 휴게소를 추천합니다. <span class="cue">[출발 시각 막대에서 15시 클릭]</span> 같은 길을 오후 3시에 출발하면 위험이 4분의 1 수준으로 떨어집니다. <span class="cue">[날씨 &#x27;비&#x27; 클릭]</span> 비가 오면 다시 두 배가 됩니다. 언제 출발하느냐, 즉 배차가 곧 위험이라는 뜻입니다. <span class="cue">[오른쪽 위 ▶]</span></aside></section>
 <section class="slide" aria-label="6 핵심 발견">
   <p class="kick">핵심 발견 · 같은 지점·같은 시각끼리 비교</p>
   <h2 style="margin-bottom:22px">화물차 운전자는 더 위험한 시간에 도로에 있다</h2>
@@ -164,7 +164,7 @@ aside.notes{display:none}
     <div class="card"><span class="tag">층화 분석</span><div class="num">×0.98</div><h3>화물차가 '많아서' 위험한 건 아니다</h3><p>단순 비교 1.9배 → 시간·구간 보정 후 차이 없음</p></div>
   </div>
   <div class="foot"><span>층화 사고율비(Mantel–Haenszel), 95% 신뢰구간 · 지점 213곳 × 1시간, 사고 1,322건 · TAAS 고속국도 2023~2025</span><span>6 / 8</span></div>
-<aside class="notes"><b class="t">6. 핵심 발견 · 40초</b>분석 결과는 세 가지로 요약됩니다. 첫째, 같은 지점·같은 시각끼리 비교해도 비가 오면 사고율이 두 배입니다. 둘째, 새벽은 낮보다 3.8배 위험한데, 화물차 통행의 10%가 이 새벽에 몰려 다른 차의 두 배입니다. 그래서 화물차 한 대가 떠안는 위험은 1.5배입니다. 셋째, 화물차가 낀 사고는 사망자가 통행량 대비 승용차의 네 배입니다. 한 가지 흥미로운 점은, 화물차 &#x27;비율&#x27; 자체는 시간과 구간을 맞추면 효과가 없었다는 것입니다.</aside></section>
+<aside class="notes"><b class="t">6. 핵심 발견 · 4:45–5:45</b>분석 결과를 정리하면 이렇습니다. 첫째, 같은 지점·같은 시각끼리 비교해도 비가 오면 사고율이 두 배, 눈은 2.1배입니다. 둘째, 새벽은 낮보다 3.8배 위험한데, 화물차 통행의 10%가 이 새벽에 몰려 다른 차의 두 배입니다. 그래서 화물차 한 대가 떠안는 위험은 평균 1.5배입니다. 셋째, 화물차가 낀 사고는 사망자가 통행량 대비 승용차의 네 배입니다. 마지막으로, 화물차가 많은 구간이 위험해 보이는 건 착시였습니다. 단순 비교로는 1.9배지만, 같은 지점·같은 시각끼리 맞추면 차이가 없습니다. 화물차가 많아서가 아니라, 화물차가 많은 시간이 마침 위험한 새벽이었던 겁니다.</aside></section>
 <section class="slide v" aria-label="7 산업보건 해석">
   <p class="kick">산업보건 해석 · 작업장 위험성 평가</p>
   <h2>위험한 건 운전자가 아니라 근무 조건이다</h2>
@@ -180,7 +180,7 @@ aside.notes{display:none}
   <div class="claim">화물차 비율 자체의 효과는 <span>0.98</span> —<br>위험을 만드는 건 <span>언제·어디를·어떤 날씨에</span> 달리게 되는가</div>
   <div class="claimsub">야간작업 · 작업조직(배차·납기) · 환경 유해요인의 문제이고, 피해는 다른 차의 운전자·승객(제3자)에게도 갑니다.</div>
   <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>7 / 8</span></div>
-<aside class="notes"><b class="t">7. 산업보건 해석 · 35초</b>산업보건 관점에서 보면 이것은 작업장 위험성 평가입니다. 유해요인은 새벽과 악천후, 노출은 그 위험한 시간대의 운행, 심각도는 높은 치명률입니다. 결국 위험을 만드는 건 운전자 개인이 아니라 언제·어디를·어떤 날씨에 달리게 되는가, 즉 근무 조건입니다.</aside></section>
+<aside class="notes"><b class="t">7. 산업보건 해석 · 5:45–6:30</b>산업보건 관점에서 보면 이것은 작업장 위험성 평가입니다. 유해요인은 새벽과 악천후, 노출은 그 위험한 시간대의 운행, 심각도는 높은 치명률입니다. 결국 위험을 만드는 건 운전자 개인이 아니라 언제·어디를·어떤 날씨에 달리게 되는가, 즉 근무 조건입니다.</aside></section>
 <section class="slide v" aria-label="8 시사점">
   <p class="kick">시사점</p>
   <h2>조건을 바꾸는 대책이 먼저다</h2>
@@ -196,7 +196,7 @@ aside.notes{display:none}
     <div><b>다음 단계 ③</b>사업용 화물차(직업 운전자)만 따로 분석</div>
   </div>
   <div class="foot"><span>데모 · 007yong.github.io/highway-truck-demo</span><span>8 / 8</span></div>
-<aside class="notes"><b class="t">8. 시사점 · 30초</b>따라서 대책도 조건을 바꾸는 쪽이 먼저입니다. 새벽 배차와 납기 관행 개선, 다발 구간과 새벽 시간대에 맞춘 휴게 공간, 2시간 운전 후 15분 휴게 준수 점검, 비·눈 예보 때 화물차 운행 경보입니다. 다음 단계로는 건별 차종 자료와 더 촘촘한 관측소 자료로 정밀도를 높이겠습니다. 감사합니다.</aside></section>
+<aside class="notes"><b class="t">8. 시사점 · 6:30–7:00</b>따라서 대책도 조건을 바꾸는 쪽이 먼저입니다. 새벽 배차와 납기 관행 개선, 다발 구간과 새벽 시간대에 맞춘 휴게 공간, 2시간 운전 후 15분 휴게 준수 점검, 비·눈 예보 때 화물차 운행 경보입니다. 다음 단계로는 건별 차종 자료와 더 촘촘한 관측소 자료로 정밀도를 높이겠습니다. 감사합니다.</aside></section>
 
 </div>
 <div id="nav"><button id="nb" aria-label="발표자 노트 (N)" title="발표자 노트 (N)" style="width:auto;padding:0 12px;font-size:14px">노트</button><button id="pv" aria-label="이전 장">◀</button><span id="pg">1 / 8</span><button id="nx" aria-label="다음 장">▶</button></div><div id="notes" aria-live="polite"></div>

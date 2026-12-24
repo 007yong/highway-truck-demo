@@ -64,7 +64,7 @@ body.embed .grid{grid-template-columns:330px 1fr}body.embed label.l{margin:10px 
 </div>
 <div><div class="res">
 <div class="big" aria-live="polite"><span class="lvl" id="lvl">—</span><div class="trip" id="trip">—</div><div class="mult" id="mult">×—</div>
-<p id="sum">—</p><p class="mute" id="wst">—</p>
+<p class="mute" id="base" style="margin-top:-2px">—</p><p id="sum">—</p><p class="mute" id="wst">—</p>
 <div class="bar"><i id="pin" style="left:0"></i></div><div class="scale"><span>×0.25</span><span>×0.5</span><span>×1 평균</span><span>×2</span><span>×4</span><span>×8+</span></div>
 <div class="parts"><div><b id="p1">—</b><span>지나는 시각</span></div><div><b id="p2">—</b><span>날씨</span></div><div><b id="p3">—</b><span>지나는 구간</span></div><div><b id="p4">—</b><span>경로 평균</span></div></div></div>
 <div class="big" id="vbox"></div></div>
@@ -158,6 +158,7 @@ function draw(){$('hho').value=String(st.h).padStart(2,'0')+'시';$('o').value=s
  $('lvl').textContent='위험 '+lv;$('lvl').style.background=col;$('lvl').style.color=m<1.5?'#111':'#fff';
  $('trip').textContent=`${P.o[0]} → ${P.d[0]} · ${WD[st.wd]} ${String(st.h).padStart(2,'0')}시 출발 · ${st.wx}`;
  $('mult').textContent=fx(m);$('mult').style.color=col;
+ $('base').innerHTML=`기준 ×1 = 2023~2025년 고속도로 전체 평균(차 100만 대당 사고 ${D.R0.toFixed(2)}건) → 이 운행은 약 <b style="color:#fff">${(D.R0*m).toFixed(2)}건</b>`;
  $('sum').innerHTML=`고속도로 <b>${Math.round(P.hw)}km</b>${P.acc>2?` (+ 일반도로 약 ${Math.round(P.acc)}km)`:''} · 약 <b>${hm(S.t)}</b>${S.rests.length?` (휴게 ${S.rests.length}회 포함)`:''} · 도착 <b>${clock(st.wd,st.h+S.t)}</b>`;
  if(W){const a=S.run[W.i],b=S.run[W.j-1],R=G.routes[a.s.r].n.split(',')[0].replace(/\(.*\)/,'');const k0=Math.round(Math.min(a.s.k0,b.s.k1)),k1=Math.round(Math.max(a.s.k0,b.s.k1)),kk=isFinite(k0)&&isFinite(k1)?` ${k0}~${k1}km`:'';
   $('wst').innerHTML=`가장 위험한 곳: <b style="color:#fff">${R}${kk} 부근</b>, ${clock(st.wd,a.c).slice(2)} 통과 · <b style="color:${level(W.v)[1]}">${fx(W.v)}</b>`;}
