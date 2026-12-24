@@ -17,14 +17,17 @@ function initTraffic() {
   R.forEach((r, i) => { const x = TRF.acc[i]; if (x) { const s = SITE[x[0]] || []; r.t = {avc: x[0], d: x[1], tot: x[2], trk: x[3], hvy: x[4], usual: x[5], route: s[1] || '', km: s[2] ?? ''}; } });
 }
 function addTrafficLayers(TEXT, halo) {
-  map.addSource('avc', {type: 'geojson', data: fc(TRF.sites.map(s => pt([s[3], s[4]], {id: s[0], route: s[1], km: s[2], dTot: s[5], dTrk: s[6], share: s[7], dHvy: s[8], lab: `화물 ${nfmt(s[6])}/일`})))});
-  map.addLayer({id: 'avc', type: 'circle', source: 'avc', paint: {
-    'circle-color': ['interpolate', ['linear'], ['get', 'share'], 0.1, '#fde0c5', 0.2, '#f59e0b', 0.3, '#d9480f', 0.45, '#7c2d12'],
-    'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['interpolate', ['linear'], ['sqrt', ['get', 'dTrk']], 0, 2.5, 60, 5, 120, 9], 11, ['interpolate', ['linear'], ['sqrt', ['get', 'dTrk']], 0, 5, 60, 10, 120, 16]],
-    'circle-stroke-color': '#2b1205', 'circle-stroke-width': 1, 'circle-opacity': 0.85}}, 'dots');
-  map.addLayer({id: 'avc-t', type: 'symbol', source: 'avc', minzoom: 9, layout: {'text-field': ['get', 'lab'], 'text-font': TEXT, 'text-size': 11.5, 'text-offset': [0, 1.4], 'text-anchor': 'top'}, paint: {...halo, 'text-color': '#ffe2c2', 'text-halo-color': 'rgba(60,20,0,0.9)'}});
+  buildFlow();
+  map.addSource('flow', {type: 'geojson', data: flowData()});
+  map.addLayer({id: 'flow', type: 'line', source: 'flow', layout: {'line-join': 'round', 'line-cap': 'round'},
+    paint: {'line-color': flowCol, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 3, 10, 6, 13, 8, 16, 10], 'line-opacity': 0.92}}, 'dots-both');
+  map.addSource('avc', {type: 'geojson', data: fc([])});
+  map.addLayer({id: 'avc', type: 'circle', source: 'avc', minzoom: 8, paint: {
+    'circle-color': '#ffffff', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 3, 12, 5], 'circle-stroke-color': flowCol, 'circle-stroke-width': 2.5}}, 'dots-both');
+  map.addLayer({id: 'avc-t', type: 'symbol', source: 'avc', minzoom: 9, layout: {'text-field': ['get', 'lab'], 'text-font': TEXT, 'text-size': 11.5, 'text-offset': [0, 1.2], 'text-anchor': 'top'}, paint: {...halo, 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.9)'}});
+  tfApply();
 }
-function trafficTip(p) { return `<b>AVC ${esc(p.route)} ${p.km}km</b><br>하루 평균 ${nfmt(p.dTot)}대 중 <b>화물차 ${nfmt(p.dTrk)}대 (${Math.round(p.share * 100)}%)</b><br>대형 트레일러(8~12종) ${nfmt(p.dHvy)}대 · 2023~2025 평균`; }
+function trafficTip(p) { if (p.si != null) return flowTip(p.si); return `<b>AVC ${esc(p.route)} ${p.km}km</b><br>하루 평균 ${nfmt(p.dTot)}대 중 <b>화물차 ${nfmt(p.dTrk)}대 (${Math.round(p.share * 100)}%)</b><br>대형 트레일러(8~12종) ${nfmt(p.dHvy)}대 · 2023~2025 평균`; }
 // 결과 그래프 (상대값: 같은 AVC 지점에서 센 통행량 대비 그 주변 ±10km 사고)
 function relBars(el, rows, unit) {
   const m = Math.max(...rows.map(r => r[1]));
@@ -39,4 +42,52 @@ function drawTrafficCharts() {
   const hm = Math.max(...TRF.hour.map(h => h[2])), sm = Math.max(...TRF.hour.map(h => h[1]));
   $('th').innerHTML = `<div class="hcols">${TRF.hour.map(h => `<div title="${h[0]}시 · 화물차 비율 ${Math.round(h[1] * 100)}% · 차 1만 대당 사고 ${(h[2] * 1e3).toFixed(1)}(×0.001) · ${h[3]}건"><i class="r" style="height:${h[2] / hm * 100}%"></i><i class="s" style="height:${h[1] / sm * 100}%"></i><span>${h[0] % 3 ? '' : h[0]}</span></div>`).join('')}</div><p class="unit"><i class="lg r"></i>차 1만 대당 사고 <i class="lg s"></i>화물차 비율 · 막대에 올리면 값</p>`;
   $('tcc').textContent = `사고가 난 1시간의 화물차 대수를 같은 지점·같은 요일·같은 시간 평소 값과 비교하면 중앙값 ${TRF.cc.median.toFixed(2)}배, 평소보다 많았던 경우 ${Math.round(TRF.cc.above * 100)}% — 사고 순간에 화물차가 특별히 몰려 있었다는 신호는 없습니다.`;
+}
+
+// ---- 화물차 통행 흐름: 요일·시각별 평균(2023~2025, 양방향) 화물차 대수로 고속도로를 칠함
+const FLOW = DATA.flow;
+const WDN = ['월', '화', '수', '목', '금', '토', '일'];
+const FLOWCUT = [[100, '#22c55e', '원활'], [300, '#facc15', '보통'], [600, '#f97316', '많음'], [1000, '#ef4444', '매우 많음'], [1e9, '#7f1d1d', '최대']];
+const flowCol = ['step', ['get', 'v'], '#8b94a3', 0, '#22c55e', 100, '#facc15', 300, '#f97316', 600, '#ef4444', 1000, '#7f1d1d'];
+const tf = {wd: (new Date().getDay() + 6) % 7, h: new Date().getHours(), play: null};
+let flowSeg = [];
+function buildFlow() {
+  flowSeg = [];
+  Object.entries(FLOW.rt).forEach(([r, st]) => {
+    const p = GEO.nav[r]?.p; if (!p) return;
+    let run = null;
+    for (let k = 0; k + 1 < p.length; k++) {
+      const km = (p[k][2] + p[k + 1][2]) / 2; let best = null, bd = 12;
+      st.forEach(([si, skm]) => { const d = Math.abs(skm - km); if (d < bd) { bd = d; best = si; } });
+      if (best == null) { run = null; continue; }
+      if (!run || run.si !== best) { run = {si: best, c: [[p[k][0], p[k][1]]]}; flowSeg.push(run); }
+      run.c.push([p[k + 1][0], p[k + 1][1]]);
+    }
+  });
+}
+const fv = (si, a = FLOW.trk) => a[si][tf.wd * 24 + tf.h] || -1;
+function flowData() {
+  return fc(flowSeg.map(g => ({type: 'Feature', properties: {si: g.si, v: fv(g.si)}, geometry: {type: 'LineString', coordinates: g.c}})));
+}
+function flowTip(si) {
+  const t = fv(si), a = fv(si, FLOW.tot);
+  if (t < 0) return `<b>${esc(FLOW.rn[si])} · ${WDN[tf.wd]}요일 ${String(tf.h).padStart(2, '0')}시</b><br>이 시각 측정값이 부족합니다`;
+  return `<b>${esc(FLOW.rn[si])} · ${WDN[tf.wd]}요일 ${String(tf.h).padStart(2, '0')}시</b><br>화물차 <b>${nfmt(t)}대/시</b> · 전체 ${nfmt(a)}대/시 (화물차 ${a ? Math.round(t / a * 100) : 0}%)<br><span style="opacity:.75">2023~2025 같은 요일·시각 평균, 양방향 합 · AVC ${esc(FLOW.ids[si])}</span>`;
+}
+function tfApply() {
+  if (!ready) return;
+  map.getSource('flow')?.setData(flowData());
+  map.getSource('avc')?.setData(fc(FLOW.ids.map((id, si) => pt(FLOW.ll[si], {si, v: fv(si), lab: fv(si) < 0 ? '측정 없음' : `화물 ${nfmt(fv(si))}/시`}))));
+  $('tfH').value = tf.h; $('tfHo').textContent = String(tf.h).padStart(2, '0') + '시'; $('tfWd').value = tf.wd;
+}
+window.tfSet = (wd, h) => { tf.wd = wd; tf.h = h; tfApply(); };
+function initFlowUI() {
+  $('tfWd').innerHTML = WDN.map((w, i) => `<option value="${i}">${w}요일</option>`).join('');
+  $('tfWd').onchange = e => { tf.wd = +e.target.value; tfApply(); };
+  $('tfH').oninput = e => { tf.h = +e.target.value; tfApply(); };
+  $('tfPlay').onclick = () => {
+    if (tf.play) { clearInterval(tf.play); tf.play = null; $('tfPlay').textContent = '▶'; $('tfPlay').setAttribute('aria-label', '시간 흐름 재생'); return; }
+    $('tfPlay').textContent = '❚❚'; $('tfPlay').setAttribute('aria-label', '멈춤');
+    tf.play = setInterval(() => { tf.h = (tf.h + 1) % 24; if (tf.h === 0) tf.wd = (tf.wd + 1) % 7; tfApply(); }, 900);
+  };
 }
