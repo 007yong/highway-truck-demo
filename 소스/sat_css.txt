@@ -58,3 +58,4 @@ input[type=date]{width:100%;min-height:44px;font:inherit;font-size:15px;padding:
 .lgd i.sq{width:auto;height:auto;border-radius:4px;color:#fff;font-style:normal;font-size:11px;font-weight:800;padding:1px 4px;margin-right:4px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.2)}
 .lgd img{width:18px;height:18px;vertical-align:-4px;margin-right:5px}
 #map.navmode .lgd{display:none}
+.lgd em{font-style:normal;color:#666;margin-left:4px}
