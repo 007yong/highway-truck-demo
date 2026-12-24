@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>고속도로 화물차 운전자 안전 지도 — 발표(상세)</title>
+<link rel="stylesheet" href="katex/katex.min.css"><style>
+:root{--bg:#0f1115;--panel:#181b21;--line:#2a2f38;--ink:#f3f4f6;--mute:#9aa3ad;--red:#ef4444;--red2:#ff6b5e;--amber:#f59e0b;--blue:#60a5fa}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+.slide{position:absolute;inset:0;background:var(--bg);padding:72px 96px;visibility:hidden;opacity:0;transition:opacity .25s;display:flex;flex-direction:column}
+.slide.on{visibility:visible;opacity:1}
+.slide.v{justify-content:center;padding-bottom:110px}
+.kick{font-size:22px;font-weight:700;color:var(--red2);letter-spacing:.02em;margin:0 0 14px}
+h1{font-size:76px;line-height:1.15;margin:0;font-weight:900;letter-spacing:-.01em}
+h2{font-size:54px;line-height:1.2;margin:0 0 28px;font-weight:900;letter-spacing:-.01em}
+.sub{font-size:28px;color:var(--mute);margin:22px 0 0;line-height:1.5}
+.foot{position:absolute;left:96px;right:96px;bottom:34px;display:flex;justify-content:space-between;font-size:17px;color:#6b7280}
+.red{color:var(--red)}
+/* 1 title */
+.title{justify-content:center}
+.title .bar{width:120px;height:8px;background:var(--red);margin:34px 0}
+.title .src{font-size:22px;color:var(--mute);line-height:1.7}
+/* 2 problem */
+.two{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;margin-top:20px}
+.bigstat{font-size:150px;font-weight:900;line-height:1;color:var(--red)}
+.bigcap{font-size:30px;line-height:1.45;margin-top:14px}
+.case{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:34px 38px}
+.case .lab{font-size:20px;color:var(--mute);margin-bottom:8px}
+.case .row{display:flex;gap:18px;align-items:stretch;margin:16px 0}
+.case .cell{flex:1;border-radius:12px;padding:22px 22px;font-size:26px;line-height:1.35}
+.case .rec{background:#1f2937}.case .obs{background:#3b1414;border:1px solid #7f1d1d}
+.case .cell b{display:block;font-size:40px;margin-top:6px}
+.case p{font-size:22px;color:var(--mute);margin:10px 0 0;line-height:1.5}
+/* 3 data */
+.flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:10px}
+.src3{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:40px 36px}
+.src3 .n{font-size:76px;font-weight:900;line-height:1}
+.src3 .t{font-size:28px;font-weight:800;margin:12px 0 8px}
+.src3 .d{font-size:23px;color:var(--mute);line-height:1.5}
+.join{margin-top:44px;display:flex;align-items:center;gap:24px}
+.join .arrow{font-size:46px;color:var(--red)}
+.join .box{flex:1;background:#2a1212;border:2px solid var(--red);border-radius:18px;padding:30px 36px;font-size:30px;line-height:1.5}
+.join .box b{color:#fff}
+/* 4 demo */
+.demo{padding:0;background:#000}
+.demo .cap{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:22px;padding:0 28px;background:#0f1115;border-bottom:1px solid var(--line);font-size:20px;z-index:2}
+.demo .cap b{font-size:24px}
+.demo .cap .st{color:var(--mute)}
+.demo .cap .st i{font-style:normal;color:#fff;background:#262b33;border-radius:6px;padding:3px 9px;margin:0 3px}
+.demo .ph{position:absolute;inset:64px 0 0 0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:26px}
+.demo .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+/* 5 findings */
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 28px;display:flex;flex-direction:column}
+.card.hi{border:3px solid var(--red);background:#1d1416}
+.card .tag{align-self:flex-start;font-size:15px;font-weight:700;color:#d1d5db;background:#2b3039;border-radius:6px;padding:2px 9px;margin-bottom:10px}
+.card .num{font-size:68px;font-weight:900;line-height:1;color:var(--red)}
+.card h3{font-size:28px;line-height:1.3;margin:12px 0 8px;font-weight:800}
+.card p{font-size:19px;line-height:1.5;color:#cbd2d9;margin:0}
+/* 6 OH */
+.chain{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr 60px 1.1fr;align-items:stretch;margin-top:6px}
+.chain .ar{display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--mute)}
+.lk{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px 28px}
+.lk .k{font-size:20px;color:var(--mute)}
+.lk .v{font-size:64px;font-weight:900;color:var(--red);margin:8px 0 6px;line-height:1}
+.lk .d{font-size:23px;line-height:1.45}
+.lk.r{background:#2a1212;border:2px solid var(--red)}
+.claim{margin-top:54px;font-size:46px;font-weight:900;line-height:1.35}
+.claim span{color:var(--red)}
+.claimsub{font-size:24px;color:var(--mute);margin-top:14px;line-height:1.5}
+/* 7 actions */
+.ctl{display:grid;grid-template-columns:250px 1fr 230px;gap:0;margin-top:4px;font-size:28px;border-top:2px solid var(--line)}
+.ctl>div{padding:24px 18px;border-bottom:1px solid var(--line);line-height:1.45}
+.ctl .h{font-weight:800}
+.ctl .e{color:var(--mute);font-size:22px}
+.ctl .lvl{display:flex;align-items:center;gap:12px}
+.ctl .lvl i{width:14px;height:14px;border-radius:50%;background:var(--red)}
+.next{margin-top:30px;display:flex;gap:18px}
+.next div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;font-size:23px;line-height:1.45}
+.next b{display:block;font-size:23px;margin-bottom:4px}
+/* nav */
+#nav{position:fixed;right:18px;bottom:14px;display:flex;gap:8px;align-items:center;z-index:30;font-family:inherit}
+#nav button{width:46px;height:40px;border-radius:9px;border:1px solid #3a404a;background:rgba(24,27,33,.92);color:#fff;font-size:18px;cursor:pointer}
+#nav.top{top:var(--capTop);right:var(--capRight);bottom:auto}
+#nav span{font-size:15px;color:#9aa3ad;min-width:48px;text-align:center;background:rgba(24,27,33,.92);border-radius:8px;padding:9px 6px}
+#nav button:focus-visible{outline:2px solid var(--red)}
+#demoFrameOld{position:fixed;border:0;background:#000;z-index:20;visibility:hidden}
+#demoFrame.on{visibility:visible}
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{overflow:visible;background:var(--bg)}
+  #stage{position:static;transform:none!important;width:1600px;height:auto}
+  .slide{position:relative;visibility:visible;opacity:1;width:1600px;height:900px;break-after:page;page-break-after:always}
+  #nav,#demoFrameOld{display:none}
+  .demo .ph img{display:block}
+}
+
+.toc{display:flex;gap:14px;margin-top:40px}.toc span{font-size:20px;color:#d1d5db;background:#1f232a;border:1px solid var(--line);border-radius:999px;padding:8px 18px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:6px}.stats3>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px}
+.stats3 b{display:block;font-size:96px;font-weight:900;color:var(--red);line-height:1}.stats3 span{display:block;font-size:24px;line-height:1.45;margin-top:14px}
+.note{font-size:18px;color:#6b7280;margin-top:22px;line-height:1.5}
+ul.big{margin:0;padding-left:28px}ul.big li{font-size:30px;line-height:1.5;margin:0 0 22px}ul.big b{color:#fff}
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:18px}.qs div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 26px;font-size:28px;line-height:1.4}
+.qs i{font-style:normal;font-weight:900;color:var(--red);margin-right:14px}
+.flow4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}.flow4 .src3{padding:34px 28px}.flow4 .n{font-size:64px}.flow4 small{font-size:26px}.flow4 em{color:#fca5a5;font-style:normal}
+.src3.hi{border:2px solid var(--red);background:#1d1416}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.steps div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;font-size:24px;line-height:1.5}
+.steps div>b:first-child{display:block;font-size:30px;margin-bottom:12px;color:var(--red)}.steps span{display:block;margin-top:14px;font-size:19px;color:var(--mute)}
+.meth{display:grid;grid-template-columns:1fr 1fr;gap:20px}.meth>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 28px}
+.meth h4{font-size:26px;margin:0 0 4px}.meth p{font-size:20px;color:var(--mute);margin:6px 0 0;line-height:1.45}.meth .katex{font-size:1.55em;color:#fff}.meth .katex-display{margin:8px 0}
+.chartrow{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;flex:1;align-items:center}
+.chart{width:100%;height:560px}.chart.wide{height:540px}.chart svg{width:100%;height:100%}
+.side p{font-size:25px;line-height:1.5;margin:0 0 16px}.side .mute{color:var(--mute);font-size:20px}.bign{font-size:110px;font-weight:900;color:var(--red);line-height:1;margin-bottom:20px}
+.ci{color:var(--mute);font-size:.82em}
+.tb{width:100%;border-collapse:collapse;font-size:26px}.tb th{text-align:left;font-size:20px;color:var(--mute);border-bottom:2px solid var(--line);padding:12px 10px}.tb td{padding:16px 10px;border-bottom:1px solid var(--line)}.tb td+td{white-space:nowrap}
+.h4{font-size:28px;margin:0 0 10px;color:var(--red)}ul.sm{margin:0;padding-left:24px}ul.sm li{font-size:23px;line-height:1.5;margin-bottom:8px}
+
+.frame{position:fixed;border:0;background:#000;z-index:20;visibility:hidden}.frame.on{visibility:visible}
+aside.notes{display:none}
+#notes{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;width:min(1100px,92vw);max-height:38vh;overflow:auto;background:rgba(15,17,21,.96);border:1px solid #3a404a;border-left:4px solid #ef4444;border-radius:10px;padding:14px 18px;font-size:16px;line-height:1.65;color:#e5e7eb;z-index:40;display:none}
+#notes.on{display:block}#notes b.t{color:#ff8a80;margin-right:8px}#notes .cue{color:#fbbf24}
+@media print{.frame,#notes{display:none!important}}
+</style></head><body><div id="stage">
+<section class="slide title on" aria-label="1 제목">
+<p class="kick">국가과제 발표 · 산업보건 관점</p><h1>고속도로 화물차 운전자<br>안전 지도</h1><div class="bar"></div>
+<div class="src">고속도로 사고 × 관측 날씨 × 화물차 통행량 × 차종 · 2023~2025<br>한국도로공사 사고·AVC 교통량 · 기상청 ASOS · 도로교통공단 TAAS</div>
+<div class="toc"><span>배경</span><span>데이터·방법</span><span>데모</span><span>핵심 결과</span><span>산업보건 해석</span><span>대책·한계</span></div><div class="foot"><span>방향키 · 스페이스로 넘기기 · F 전체 화면</span><span>1 / 13</span></div><aside class="notes"><b class="t">1. 제목 · 0:00–0:15</b>안녕하십니까. <span class="cue">[소속]</span>의 <span class="cue">[이름]</span>입니다. 오늘은 고속도로를 화물차 운전자의 &#x27;작업장&#x27;으로 보고, 언제·어디서·어떤 날씨에 위험한지를 데이터로 살펴본 &#x27;고속도로 화물차 운전자 안전 지도&#x27;를 소개하겠습니다.</aside></section>
+<section class="slide v" aria-label="2 배경"><p class="kick">배경</p><h2>고속도로는 화물차 운전자의 작업장이다</h2>
+<div class="stats3"><div><b>25%</b><span>고속국도 사고 15,554건 중 화물차가 가해 차량인 사고<br>3,942건</span></div>
+<div><b>52%</b><span>같은 기간 사망자 558명 중 화물차·특수차 가해 사고의 사망자<br>290명</span></div>
+<div><b>16%</b><span>도로공사 사고 원인 중 졸음<br>(주시태만 46% 다음)</span></div></div>
+<p class="sub">화물차 운전은 장시간·야간 운전이 일상인 <b style="color:#fff">직업</b>입니다. 사고는 운전자 자신과 다른 차의 운전자·승객에게 함께 피해를 줍니다.</p>
+<p class="note">25%·52%: TAAS 경찰 신고 인명피해 사고, 고속국도, 2023~2025, 가해(1당) 차종 기준 · 16%: 한국도로공사 고속도로 사고 4,458건</p><div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>2 / 13</span></div><aside class="notes"><b class="t">2. 배경 · 0:15–0:45</b>2023년부터 3년 동안 고속국도 인명피해 사고 가운데 네 건 중 한 건은 화물차가 가해 차량이었습니다. 사망자로 보면 절반이 넘는 52%가 화물차·특수차가 낀 사고에서 나왔습니다. 화물차 운전은 장시간·야간 운전이 일상인 직업이고, 고속도로는 이분들의 작업장입니다. 그래서 이 위험을 산업보건의 눈으로 보려고 했습니다.</aside></section>
+<section class="slide v" aria-label="3 한계"><p class="kick">기존 통계의 한계</p><h2>건수만 보면 보이지 않는 것</h2>
+<div class="two"><div><ul class="big">
+<li><b>노출이 없다</b> — 차가 많이 다니는 곳·시간은 사고 건수도 당연히 많다</li>
+<li><b>실제 날씨가 없다</b> — 사고 기록의 날씨는 현장 판단, 관측값이 아니다</li>
+<li><b>차종별 노출이 없다</b> — 화물차가 얼마나 다녔는지 모르면 화물차 위험을 말할 수 없다</li></ul></div>
+<div class="case"><div class="lab">순천완주선 92km · 2025-01-06 03:45~03:50 · 사고 3건</div>
+<div class="row"><div class="cell rec">사고 기록의 날씨<b>맑음</b></div><div class="cell obs">그 시각 임실 관측소<b>눈 · 시정 0.18km</b></div></div>
+<p>기온 −2℃, 노면 결빙. 자료를 합치기 전에는 "맑은 날 사고"로 남습니다.</p></div></div><div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>3 / 13</span></div><aside class="notes"><b class="t">3. 기존 통계의 한계 · 0:45–1:15</b>그런데 기존 사고 통계는 건수만 셉니다. 그 시간에 차가 얼마나 다녔는지, 실제 날씨가 어땠는지, 화물차가 얼마나 달렸는지가 없습니다. 오른쪽 사례를 보시면, 순천완주선에서 새벽 5분 사이 사고 세 건이 났는데 기록에는 &#x27;맑음&#x27;으로 남아 있습니다. 그런데 그 시각 가장 가까운 관측소는 눈, 시정 180미터였습니다.</aside></section>
+<section class="slide v" aria-label="4 데이터"><p class="kick">데이터</p><h2>네 가지 공공데이터</h2>
+<div class="flow4">
+<div class="src3"><div class="n">4,458<small>건</small></div><div class="t">고속도로 사고</div><div class="d">한국도로공사 · 2023~2025<br>날짜·시각·노선·이정·사망·부상·원인<br><em>차종 없음</em></div></div>
+<div class="src3"><div class="n">97<small>곳</small></div><div class="t">기상청 ASOS</div><div class="d">1시간 강수·기온·시정·지면온도<br>2,547,884행</div></div>
+<div class="src3"><div class="n">213<small>곳</small></div><div class="t">도로공사 AVC</div><div class="d">15분·차로·12종 차량 대수<br>1,096일 · 437만 행(1시간 집계)</div></div>
+<div class="src3 hi"><div class="n">15,554<small>건</small></div><div class="t">도로교통공단 TAAS</div><div class="d">고속국도 인명피해 사고 집계<br>가해 차종 × 시간대 · 기상상태</div></div></div><div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>4 / 13</span></div><aside class="notes"><b class="t">4. 데이터 · 1:15–1:40</b>그래서 네 가지 공공데이터를 시간과 위치로 묶었습니다. 도로공사 사고 4,458건, 기상청 관측소 97곳의 시간별 관측값, 도로공사가 15분마다 세는 차종별 교통량 213곳, 그리고 차종 비교를 위한 도로교통공단 TAAS 자료입니다. 사고를 건수가 아니라 &#x27;차 100만 대당 사고율&#x27;로, 같은 지점·같은 시각끼리 비교했습니다.</aside></section>
+<section class="slide demo" data-frame="index.html#map" aria-label="5 데모"><div class="cap"><b>데모</b><span class="st">① <i>다발 구간</i> ② <i>화물차 통행량</i> + <i>사고</i> → ▶ 재생 ③ 사고 점 클릭 → 관측 날씨</span><span style="margin-left:auto;margin-right:250px;color:#6b7280;font-size:16px">데모 조작 중엔 오른쪽 ▶ 버튼으로 다음 장</span></div>
+<div class="ph"><span>데모를 불러오는 중…</span><img src="demo_shot.jpg" alt="데모 화면"></div><aside class="notes"><b class="t">5. 데모 · 1:40–3:10</b>직접 보여 드리겠습니다. <span class="cue">[다발 구간 클릭]</span> 붉게 빛나는 곳이 통행량을 감안해도 사고가 몰린 구간입니다. <span class="cue">[다발 구간 끄고 → 화물차 통행량 → 사고 클릭 → ▶ 재생]</span> 도로 색은 그 요일·시각의 화물차 통행량이고, 점은 그 시각에 실제로 난 사고입니다. 낮에는 화물차가 많아 도로가 붉고, 새벽에는 도로가 비지만 사고는 계속 납니다. 차는 적은데 사고가 난다는 것, 즉 차 한 대가 떠안는 위험이 새벽에 크다는 뜻입니다. <span class="cue">[■ 정지 → 사고 점 하나 클릭]</span> 사고를 누르면 그 시각 가까운 관측소의 실제 날씨와 사망·부상 인원이 나옵니다. <span class="cue">[오른쪽 위 ▶]</span></aside></section>
+<section class="slide demo" data-frame="risk.html?embed=1&amp;o=%EC%84%9C%EC%9A%B8&amp;d=%EB%B6%80%EC%82%B0&amp;h=2" aria-label="위험 계산기"><div class="cap"><b>위험 계산기</b><span class="st"><i>×1</i> = 고속도로 전체 평균(차 100만 대당 0.29건) · 경로를 따라 <i>시간대</i> × <i>날씨</i> × <i>구간</i></span><span style="margin-left:auto;margin-right:250px;color:#6b7280;font-size:16px">오른쪽 ▶ 버튼으로 다음 장</span></div><div class="ph"><span>계산기를 불러오는 중…</span><img src="risk_shot.jpg" alt="경로 위험 계산기 화면"></div><aside class="notes"><b class="t">6. 위험 계산기 · 3:10–4:10</b>이 결과로 경로 위험 계산기를 만들었습니다. 여기서 ×1은 3년간 고속도로 전체 평균, 차 100만 대당 0.29건입니다. <span class="cue">[서울 → 부산, 새벽 2시 출발]</span> 서울에서 부산까지 새벽 2시에 출발하면 약 ×3, 같은 수의 차가 지날 때 사고가 평균의 세 배 자주 난다는 뜻입니다. 지나는 시각, 날씨, 구간의 배수를 곱한 값이고, 오른쪽에는 2시간마다 쉴 휴게소를 추천합니다. <span class="cue">[출발 시각 막대에서 15시 클릭]</span> 같은 길을 오후 3시에 출발하면 위험이 4분의 1 수준으로 떨어집니다. 언제 출발하느냐, 즉 배차가 곧 위험이라는 뜻입니다. <span class="cue">[오른쪽 위 ▶]</span></aside></section>
+<section class="slide" aria-label="7 날씨"><p class="kick">결과 ① 날씨</p><h2>비가 오면 사고율이 두 배</h2>
+<div class="chartrow"><div id="chWx" class="chart"></div><div class="side"><div class="bign">×1.98</div><p>비 올 때 사고율비 1.98 <span class=ci>(1.70–2.31)</span></p><p>눈 2.11 <span class=ci>(1.19–3.74)</span></p><p class="mute">저시정·결빙은 신뢰구간이 1을 포함 — 표본이 적거나 효과가 불분명</p><p class="mute">기준: 강수 없음·시정 1km 이상 · 같은 지점·시각·평일/주말끼리 비교</p></div></div><div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>7 / 13</span></div><aside class="notes"><b class="t">7. 결과 ① 날씨 · 4:10–4:35</b>결과입니다. 같은 지점·같은 시각끼리 맞춰 비교해도 비가 오면 사고율이 1.98배, 눈은 2.11배입니다. 시정 1km 미만과 결빙은 표본이 적어 아직 뚜렷하지 않습니다.</aside></section>
+<section class="slide" aria-label="8 시간대"><p class="kick">결과 ② 시간대</p><h2>새벽은 낮보다 3.8배 위험하고, 그때 화물차 비율이 가장 높다</h2>
+<div id="chHr" class="chart wide"></div>
+<p class="note">막대 = 시간대별 차 100만 대당 사고 · 선 = 그 시간 화물차 비율 · AVC 213곳 × 1시간, 2023~2025</p><div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>8 / 13</span></div><aside class="notes"><b class="t">8. 결과 ② 시간대 · 4:35–5:00</b>새벽 0시에서 5시 사이 사고율은 낮의 3.8배이고, 바로 그 시간에 화물차 비율이 가장 높습니다. 화물차 통행의 10.4%가 새벽에 몰려 다른 차의 두 배이고, 그래서 화물차 한 대가 떠안는 사고 위험은 1.47배입니다.</aside></section>
+<section class="slide" aria-label="9 화물차 비율"><p class="kick">결과 ③ 화물차 비율</p><h2>화물차가 '많아서' 위험한 건 아니다</h2>
+<div class="chartrow"><div id="chQ" class="chart"></div><div class="side"><div class="bign">×0.98</div><p>화물차 비율 상위 40% vs 나머지<br>단순 비교 1.92 <span class=ci>(1.72–2.14)</span><br>→ 지점·시각 보정 0.98 <span class=ci>(0.83–1.15)</span></p><p class="mute">단순 비교의 차이는 "화물차 비율이 높은 시간 = 새벽"이라서 생긴 것. 시간대를 맞추면 사라집니다.</p></div></div><div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>9 / 13</span></div><aside class="notes"><b class="t">9. 결과 ③ 화물차 비율 · 5:00–5:30</b>그럼 화물차가 많아서 위험한 걸까요? 단순 비교로는 화물차 비율이 높은 곳이 1.9배 위험해 보입니다. 하지만 같은 지점·같은 시각끼리 맞추면 0.98, 차이가 없습니다. 화물차가 많아서가 아니라, 화물차가 많은 시간이 마침 위험한 새벽이었던 겁니다.</aside></section>
+<section class="slide" aria-label="10 차종"><p class="kick">결과 ④ 차종 (TAAS)</p><h2>화물차가 낀 사고는 사망이 4배</h2>
+<div class="chartrow"><div id="chT" class="chart"></div><div class="side"><div class="bign">×4.18</div><p>통행량 대비 사망자, 화물차 가해 vs 승용차 가해 <span class=ci>(3.53–4.94)</span></p><p>가해 사고 자체는 <b>×1.59</b> <span class=ci>(1.53–1.64)</span> — 낮 1.5~2.0배, 새벽 0.6~0.8배</p><p class="mute">AVC는 1톤 트럭을 1종(승용)으로, TAAS는 화물차로 셈 → 화물차 비가 과대될 수 있음</p></div></div><div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>10 / 13</span></div><aside class="notes"><b class="t">10. 결과 ④ 차종 · 5:30–5:55</b>차종 비교는 TAAS 자료로 했습니다. 통행량 대비 화물차가 가해인 사고는 승용차의 1.59배, 그 사고에서 나온 사망자는 4.18배입니다. 1톤 트럭 분류 차이로 다소 크게 나왔을 수 있지만, 방향은 분명합니다.</aside></section>
+<section class="slide v" aria-label="11 산업보건 해석">
+  <p class="kick">산업보건 해석 · 작업장 위험성 평가</p>
+  <h2>위험한 건 운전자가 아니라 근무 조건이다</h2>
+  <div class="chain">
+    <div class="lk"><div class="k">유해요인</div><div class="v">새벽·비</div><div class="d">새벽 ×3.8<br>비 ×2.0 · 눈 ×2.1</div></div>
+    <div class="ar">×</div>
+    <div class="lk"><div class="k">노출</div><div class="v">2배</div><div class="d">위험한 새벽에<br>다른 차보다 2배 많이 운행</div></div>
+    <div class="ar">×</div>
+    <div class="lk"><div class="k">심각도</div><div class="v">×4.2</div><div class="d">화물차가 낀 사고의<br>사망 (통행량 대비)</div></div>
+    <div class="ar">=</div>
+    <div class="lk r"><div class="k">운전자가 떠안는 위험</div><div class="v">×1.47</div><div class="d">직업 때문에 더 떠안는<br>사고 위험 (노출 가중)</div></div>
+  </div>
+  <div class="claim">화물차 비율 자체의 효과는 <span>0.98</span> —<br>위험을 만드는 건 <span>언제·어디를·어떤 날씨에</span> 달리게 되는가</div>
+  <div class="claimsub">야간작업 · 작업조직(배차·납기) · 환경 유해요인의 문제이고, 피해는 다른 차의 운전자·승객(제3자)에게도 갑니다.</div>
+  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>11 / 13</span></div>
+<aside class="notes"><b class="t">11. 산업보건 해석 · 5:55–6:20</b>산업보건 관점에서 보면 작업장 위험성 평가입니다. 유해요인은 새벽과 비, 노출은 그 위험한 새벽에 두 배 많이 달리는 것, 심각도는 네 배의 치명률입니다. 위험을 만드는 건 운전자 개인이 아니라 근무 조건입니다.</aside></section>
+<section class="slide v" aria-label="12 대책">
+  <p class="kick">시사점</p>
+  <h2>조건을 바꾸는 대책이 먼저다</h2>
+  <div class="ctl">
+    <div class="h lvl"><i></i>제거·대체</div><div>새벽 운행을 줄이는 배차·납기 관행 개선</div><div class="e">새벽 ×3.8 · 노출 2배</div>
+    <div class="h lvl"><i style="opacity:.8"></i>공학적</div><div>사고 다발 구간·새벽 시간대에 맞춘 졸음쉼터·휴게 공간 배치</div><div class="e">다발 구간 3.4배</div>
+    <div class="h lvl"><i style="opacity:.6"></i>관리적</div><div>2시간 운전 후 15분 휴게 준수 점검 · 비·눈 예보 때 화물차 운행 경보</div><div class="e">비 ×2.0</div>
+    <div class="h lvl"><i style="opacity:.4"></i>교육·개인</div><div>야간 운전 피로 관리 교육</div><div class="e">보조 수단</div>
+  </div>
+  <div class="next" style="display:none">
+    <div><b>다음 단계 ①</b>건별 차종 자료 확보 → 구간·시각 단위 차종별 사고율</div>
+    <div><b>다음 단계 ②</b>AWS 관측소(약 550곳)로 날씨 정밀화</div>
+    <div><b>다음 단계 ③</b>사업용 화물차(직업 운전자)만 따로 분석</div>
+  </div>
+  <div class="foot"><span>데모 · 007yong.github.io/highway-truck-demo</span><span>12 / 13</span></div>
+<aside class="notes"><b class="t">12. 대책 · 6:20–6:40</b>그래서 대책도 통제 위계에 따라 조건을 바꾸는 쪽이 먼저입니다. 새벽 배차·납기 관행 개선, 다발 구간과 새벽에 맞춘 휴게 공간, 2시간 운전 후 15분 휴게 준수 점검과 악천후 경보, 그리고 교육은 보조 수단입니다.</aside></section>
+<section class="slide v" aria-label="13 한계와 요약"><p class="kick">한계 · 다음 단계 · 요약</p><h2>화물차 운전자는 더 위험한 시간에 도로에 있고,<br>그 사고는 훨씬 치명적이다</h2>
+<div class="two" style="align-items:start"><div><h4 class="h4">한계</h4><ul class="sm">
+<li>도로공사 사고 자료에 차종 없음 → 차종 비교는 TAAS 집계로 보완</li><li>1톤 트럭 분류 차이(AVC vs TAAS) → 화물차 비 과대 가능</li><li>날씨는 가장 가까운 관측소 값(중앙값 12.8km) → 오분류 가능</li><li>통행량 결합 사고는 1,322건(측정 지점 근처만)</li><li>공휴일 미구분, 눈·저시정은 표본 적음</li></ul></div>
+<div><h4 class="h4">다음 단계</h4><ul class="sm"><li>건별 차종 자료 확보 → 구간·시각 단위 차종별 사고율</li><li>AWS 관측소(약 550곳)로 날씨 정밀화</li><li>사업용 화물차(직업 운전자)만 따로 분석</li><li>통행량 offset 음이항 회귀로 확인</li><li>휴게 규정·쉼터 설치 전후 효과 평가</li></ul></div></div>
+<div class="foot"><span>데모 · 007yong.github.io/highway-truck-demo · 상세 방법은 분석방법 정리 PDF</span><span>13 / 13</span></div><aside class="notes"><b class="t">13. 한계·요약 · 6:40–7:00</b>한계도 있습니다. 사고 자료에 차종이 없어 TAAS로 보완했고, 날씨는 가까운 관측소 값입니다. 다음 단계로 건별 차종 자료와 더 촘촘한 관측소 자료를 붙이겠습니다. 정리하면, 화물차 운전자는 더 위험한 시간에 도로에 있고, 그 사고는 훨씬 치명적입니다. 감사합니다.</aside></section>
+</div>
+<div id="nav"><button id="nb" aria-label="발표자 노트 (N)" title="발표자 노트 (N)" style="width:auto;padding:0 12px;font-size:14px">노트</button><button id="pv" aria-label="이전 장">◀</button><span id="pg">1 / 13</span><button id="nx" aria-label="다음 장">▶</button></div><div id="notes" aria-live="polite"></div>
+<script>
+const D={"hour": [[0.0, 0.7189, 0.2592, 0.0141, 0.011], [1.0, 1.1741, 0.3263, 0.0123, 0.0069], [2.0, 1.4243, 0.3965, 0.012, 0.005], [3.0, 1.0021, 0.4447, 0.0137, 0.0047], [4.0, 1.3294, 0.4105, 0.019, 0.0075], [5.0, 0.52, 0.3204, 0.0329, 0.0191], [6.0, 0.2937, 0.2807, 0.0501, 0.0351], [7.0, 0.2652, 0.2367, 0.055, 0.0485], [8.0, 0.2518, 0.2238, 0.0576, 0.0546], [9.0, 0.2622, 0.236, 0.0638, 0.0565], [10.0, 0.3303, 0.2407, 0.0697, 0.0601], [11.0, 0.3166, 0.2381, 0.0696, 0.0609], [12.0, 0.2091, 0.2316, 0.066, 0.0599], [13.0, 0.2692, 0.2154, 0.0625, 0.0623], [14.0, 0.2587, 0.2112, 0.0638, 0.0651], [15.0, 0.2253, 0.1972, 0.0612, 0.0681], [16.0, 0.1879, 0.1823, 0.0579, 0.071], [17.0, 0.1733, 0.1677, 0.0517, 0.0702], [18.0, 0.149, 0.155, 0.0417, 0.0622], [19.0, 0.2103, 0.1562, 0.0336, 0.0496], [20.0, 0.2344, 0.1585, 0.0285, 0.0414], [21.0, 0.219, 0.1624, 0.0252, 0.0355], [22.0, 0.3088, 0.1756, 0.021, 0.027], [23.0, 0.6281, 0.207, 0.0169, 0.0177]], "mh": {"비": {"crude": [2.025, 1.737, 2.362], "n": 190, "mh": [1.979, 1.696, 2.31], "n_mh": 190}, "눈": {"crude": [2.303, 1.304, 4.068], "n": 12, "mh": [2.112, 1.193, 3.739], "n_mh": 12}, "시정1km미만": {"crude": [2.378, 1.429, 3.958], "n": 15, "mh": [1.58, 0.943, 2.647], "n_mh": 15}, "노면결빙(지면0도이하)·건조": {"crude": [1.034, 0.85, 1.258], "n": 111, "mh": [0.895, 0.727, 1.102], "n_mh": 111}, "화물차비율 2분위": {"crude": [1.13, 0.946, 1.348], "n": 254, "mh": [1.321, 1.05, 1.661], "n_mh": 251}, "화물차비율 3분위": {"crude": [1.284, 1.079, 1.529], "n": 269, "mh": [1.245, 0.922, 1.682], "n_mh": 263}, "화물차비율 4분위": {"crude": [1.531, 1.283, 1.825], "n": 258, "mh": [1.058, 0.738, 1.517], "n_mh": 237}, "화물차비율 5분위": {"crude": [3.363, 2.838, 3.985], "n": 303, "mh": [1.286, 0.845, 1.956], "n_mh": 236}, "맑음·화물차많음": {"crude": [1.995, 1.772, 2.246], "n": 484, "mh": [1.024, 0.852, 1.231], "n_mh": 464}, "비눈·화물차적음": {"crude": [2.274, 1.882, 2.749], "n": 129, "mh": [2.146, 1.775, 2.595], "n_mh": 129}, "비눈·화물차많음": {"crude": [3.506, 2.751, 4.467], "n": 73, "mh": [1.798, 1.295, 2.495], "n_mh": 70}, "졸음사고: 화물차많음": {"crude": [2.514, 1.879, 3.365], "n": 89, "mh": [0.977, 0.615, 1.552], "n_mh": 83}, "졸음 외 사고: 화물차많음": {"crude": [1.834, 1.63, 2.063], "n": 472, "mh": [0.975, 0.815, 1.168], "n_mh": 455}, "사망사고: 화물차많음": {"crude": [2.293, 1.621, 3.245], "n": 60, "mh": [0.874, 0.517, 1.476], "n_mh": 59}, "전체사고: 화물차많음": {"crude": [1.916, 1.718, 2.137], "n": 561, "mh": [0.975, 0.825, 1.154], "n_mh": 538}, "비 올 때 화물차 많음 vs 적음": {"crude": [1.541, 1.157, 2.054], "n": 73, "mh": [0.698, 0.451, 1.081], "n_mh": 65}, "맑을 때 화물차 많음 vs 적음": {"crude": [1.995, 1.772, 2.246], "n": 484, "mh": [1.024, 0.852, 1.231], "n_mh": 464}}, "th": [{"band": "0시~2시", "A_trk": 135, "A_car": 425, "trk_share_acc": 0.241, "trk_share_vol": 0.287, "RR_acc": 0.79, "D_trk": 23, "D_car": 33, "RR_death": 1.73}, {"band": "2시~4시", "A_trk": 132, "A_car": 290, "trk_share_acc": 0.313, "trk_share_vol": 0.421, "RR_acc": 0.63, "D_trk": 23, "D_car": 27, "RR_death": 1.17}, {"band": "4시~6시", "A_trk": 226, "A_car": 371, "trk_share_acc": 0.379, "trk_share_vol": 0.348, "RR_acc": 1.14, "D_trk": 35, "D_car": 32, "RR_death": 2.05}, {"band": "6시~8시", "A_trk": 381, "A_car": 684, "trk_share_acc": 0.358, "trk_share_vol": 0.256, "RR_acc": 1.62, "D_trk": 22, "D_car": 15, "RR_death": 4.27}, {"band": "8시~10시", "A_trk": 578, "A_car": 983, "trk_share_acc": 0.37, "trk_share_vol": 0.23, "RR_acc": 1.97, "D_trk": 15, "D_car": 19, "RR_death": 2.64}, {"band": "10시~12시", "A_trk": 595, "A_car": 1168, "trk_share_acc": 0.337, "trk_share_vol": 0.239, "RR_acc": 1.62, "D_trk": 32, "D_car": 16, "RR_death": 6.35}, {"band": "12시~14시", "A_trk": 487, "A_car": 1147, "trk_share_acc": 0.298, "trk_share_vol": 0.223, "RR_acc": 1.48, "D_trk": 28, "D_car": 18, "RR_death": 5.41}, {"band": "14시~16시", "A_trk": 563, "A_car": 1348, "trk_share_acc": 0.295, "trk_share_vol": 0.204, "RR_acc": 1.63, "D_trk": 32, "D_car": 18, "RR_death": 6.93}, {"band": "16시~18시", "A_trk": 565, "A_car": 1517, "trk_share_acc": 0.271, "trk_share_vol": 0.175, "RR_acc": 1.75, "D_trk": 18, "D_car": 15, "RR_death": 5.65}, {"band": "18시~20시", "A_trk": 382, "A_car": 1184, "trk_share_acc": 0.244, "trk_share_vol": 0.156, "RR_acc": 1.75, "D_trk": 11, "D_car": 21, "RR_death": 2.84}, {"band": "20시~22시", "A_trk": 271, "A_car": 732, "trk_share_acc": 0.27, "trk_share_vol": 0.16, "RR_acc": 1.94, "D_trk": 18, "D_car": 21, "RR_death": 4.49}, {"band": "22시~24시", "A_trk": 203, "A_car": 575, "trk_share_acc": 0.261, "trk_share_vol": 0.188, "RR_acc": 1.52, "D_trk": 33, "D_car": 19, "RR_death": 7.48}], "tw": [{"날씨": "맑음·흐림", "화물사고": 4066, "승용사고": 9432, "화물통행비중": 0.215, "RR": 1.57, "lo": 1.52, "hi": 1.63, "화물사망": 265, "승용사망": 228, "RR사망": 4.25}, {"날씨": "비", "화물사고": 357, "승용사고": 803, "화물통행비중": 0.212, "RR": 1.65, "lo": 1.46, "hi": 1.87, "화물사망": 23, "승용사망": 18, "RR사망": 4.74}, {"날씨": "눈", "화물사고": 59, "승용사고": 120, "화물통행비중": 0.215, "RR": 1.79, "lo": 1.31, "hi": 2.45, "화물사망": 1, "승용사망": 6, "RR사망": 0.61}]};
+function svg(el,w,h){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);el.appendChild(s);return s;}
+function E(s,t,a,txt){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;s.appendChild(e);return e;}
+const RED='#ef4444',MUTE='#9aa3ad',INK='#f3f4f6',GRID='#2a2f38',GRAY='#4b5563';
+function forest(id,rows,maxv){const el=document.getElementById(id);if(!el)return;const W=900,H=60+rows.length*92,L=330,R=60,s=svg(el,W,H);const x=v=>L+(Math.log(v)-Math.log(0.4))/(Math.log(maxv)-Math.log(0.4))*(W-L-R);
+ [0.5,1,2,3,4].filter(v=>v<=maxv).forEach(v=>{E(s,'line',{x1:x(v),x2:x(v),y1:20,y2:H-30,stroke:v===1?'#6b7280':GRID,'stroke-width':v===1?2:1,'stroke-dasharray':v===1?'':'4 6'});E(s,'text',{x:x(v),y:H-6,fill:MUTE,'font-size':20,'text-anchor':'middle'},'×'+v);});
+ rows.forEach((r,i)=>{const y=60+i*92;E(s,'text',{x:0,y:y+8,fill:INK,'font-size':27,'font-weight':700},r[0]);E(s,'text',{x:0,y:y+38,fill:MUTE,'font-size':19},r[4]||'');const sig=!(r[2]<=1&&r[3]>=1);
+ E(s,'line',{x1:x(r[2]),x2:x(r[3]),y1:y,y2:y,stroke:sig?RED:GRAY,'stroke-width':5,'stroke-linecap':'round'});E(s,'circle',{cx:x(r[1]),cy:y,r:13,fill:sig?RED:GRAY});E(s,'text',{x:x(r[3])+14,y:y+8,fill:sig?INK:MUTE,'font-size':24,'font-weight':800},'×'+r[1].toFixed(2));});}
+const M=D.mh;const g=(k,w='mh')=>M[k][w];
+forest('chWx',[['비',...g('비'),'190건'],['눈',...g('눈'),'12건'],['시정 1km 미만',...g('시정1km미만'),'15건'],['지면 0℃ 이하(건조)',...g('노면결빙(지면0도이하)·건조'),'111건']],4.2);
+(function(){const el=document.getElementById('chQ');if(!el)return;const W=900,H=560,L=70,B=70,T=30,s=svg(el,W,H);const ks=['화물차비율 2분위','화물차비율 3분위','화물차비율 4분위','화물차비율 5분위'];const lab=['1분위\n0~9%','2분위\n9~18%','3분위\n18~28%','4분위\n28~43%','5분위\n43%+'];
+ const cr=[1,...ks.map(k=>g(k,'crude')[0])],mh=[1,...ks.map(k=>g(k)[0])];const mx=3.6,y=v=>H-B-(v/mx)*(H-B-T),bw=(W-L)/5;
+ [0,1,2,3].forEach(v=>{E(s,'line',{x1:L,x2:W,y1:y(v),y2:y(v),stroke:v===1?'#6b7280':GRID});E(s,'text',{x:L-12,y:y(v)+7,fill:MUTE,'font-size':20,'text-anchor':'end'},'×'+v);});
+ for(let i=0;i<5;i++){const x0=L+i*bw+bw*0.14,w=bw*0.33;E(s,'rect',{x:x0,y:y(cr[i]),width:w,height:y(0)-y(cr[i]),fill:GRAY,rx:4});E(s,'rect',{x:x0+w+6,y:y(mh[i]),width:w,height:y(0)-y(mh[i]),fill:RED,rx:4});
+  E(s,'text',{x:x0+w/2,y:y(cr[i])-10,fill:MUTE,'font-size':20,'text-anchor':'middle'},cr[i].toFixed(1));E(s,'text',{x:x0+w*1.5+6,y:y(mh[i])-10,fill:INK,'font-size':20,'font-weight':800,'text-anchor':'middle'},mh[i].toFixed(1));
+  lab[i].split('\n').forEach((t,j)=>E(s,'text',{x:L+i*bw+bw/2,y:H-B+30+j*24,fill:j?MUTE:INK,'font-size':j?18:21,'text-anchor':'middle'},t));}
+ E(s,'rect',{x:L+10,y:T,width:22,height:22,fill:GRAY});E(s,'text',{x:L+40,y:T+18,fill:MUTE,'font-size':20},'단순 비교');E(s,'rect',{x:L+170,y:T,width:22,height:22,fill:RED});E(s,'text',{x:L+200,y:T+18,fill:INK,'font-size':20},'지점·시각 보정');})();
+(function(){const el=document.getElementById('chHr');if(!el)return;const W=1400,H=540,L=80,R=90,B=60,T=64,s=svg(el,W,H);const h=D.hour,mx=1.6,bw=(W-L-R)/24,y=v=>H-B-(v/mx)*(H-B-T),y2=v=>H-B-(v/0.5)*(H-B-T);
+ [0,0.4,0.8,1.2,1.6].forEach(v=>{E(s,'line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:GRID});E(s,'text',{x:L-12,y:y(v)+7,fill:MUTE,'font-size':19,'text-anchor':'end'},v.toFixed(1));});
+ [0,0.1,0.2,0.3,0.4,0.5].forEach(v=>E(s,'text',{x:W-R+12,y:y2(v)+7,fill:'#fbbf24','font-size':19},Math.round(v*100)+'%'));
+ h.forEach((r,i)=>{const n=r[0]<=5;E(s,'rect',{x:L+i*bw+4,y:y(r[1]),width:bw-8,height:y(0)-y(r[1]),fill:n?RED:'#374151',rx:3});if(i%3===0)E(s,'text',{x:L+i*bw+bw/2,y:H-B+28,fill:MUTE,'font-size':19,'text-anchor':'middle'},r[0]+'시');});
+ E(s,'polyline',{points:h.map((r,i)=>`${L+i*bw+bw/2},${y2(r[2])}`).join(' '),fill:'none',stroke:'#fbbf24','stroke-width':4});
+ h.forEach((r,i)=>E(s,'circle',{cx:L+i*bw+bw/2,cy:y2(r[2]),r:5,fill:'#fbbf24'}));
+ E(s,'text',{x:L-70,y:22,fill:INK,'font-size':21,'font-weight':700},'차 100만 대당 사고');E(s,'text',{x:W,y:22,fill:'#fbbf24','font-size':21,'font-weight':700,'text-anchor':'end'},'화물차 비율');
+ E(s,'text',{x:L+3*bw,y:y(1.47)-8,fill:RED,'font-size':26,'font-weight':900,'text-anchor':'middle'},'새벽 0~5시');})();
+(function(){const el=document.getElementById('chExp');if(!el)return;const W=760,H=520,L=40,B=70,T=40,s=svg(el,W,H);const h=D.hour;const sum=(a,b)=>h.filter(r=>r[0]>=a&&r[0]<=b);const tr=[[0,5],[6,11],[12,17],[18,23]].map(([a,b])=>[sum(a,b).reduce((s,r)=>s+r[3],0),sum(a,b).reduce((s,r)=>s+r[4],0)]);
+ const lab=['0~5시','6~11시','12~17시','18~23시'],mx=0.45,bw=(W-L)/4,y=v=>H-B-(v/mx)*(H-B-T);
+ tr.forEach((v,i)=>{const x0=L+i*bw+bw*0.12,w=bw*0.36;E(s,'rect',{x:x0,y:y(v[0]),width:w,height:y(0)-y(v[0]),fill:RED,rx:4});E(s,'rect',{x:x0+w+6,y:y(v[1]),width:w,height:y(0)-y(v[1]),fill:'#60a5fa',rx:4});
+  E(s,'text',{x:x0+w/2,y:y(v[0])-10,fill:INK,'font-size':21,'font-weight':800,'text-anchor':'middle'},(v[0]*100).toFixed(1)+'%');E(s,'text',{x:x0+w*1.5+6,y:y(v[1])-10,fill:MUTE,'font-size':21,'text-anchor':'middle'},(v[1]*100).toFixed(1)+'%');E(s,'text',{x:L+i*bw+bw/2,y:H-B+32,fill:i?MUTE:RED,'font-size':23,'font-weight':i?400:800,'text-anchor':'middle'},lab[i]);});
+ E(s,'rect',{x:L,y:6,width:22,height:22,fill:RED});E(s,'text',{x:L+30,y:24,fill:INK,'font-size':20},'화물차 통행');E(s,'rect',{x:L+170,y:6,width:22,height:22,fill:'#60a5fa'});E(s,'text',{x:L+200,y:24,fill:MUTE,'font-size':20},'다른 차 통행');})();
+(function(){const el=document.getElementById('chT');if(!el)return;const W=900,H=560,L=70,B=70,T=40,s=svg(el,W,H);const t=D.th,mx=8,bw=(W-L)/t.length,y=v=>H-B-(v/mx)*(H-B-T);
+ [0,1,2,4,6,8].forEach(v=>{E(s,'line',{x1:L,x2:W,y1:y(v),y2:y(v),stroke:v===1?'#6b7280':GRID,'stroke-width':v===1?2:1});E(s,'text',{x:L-12,y:y(v)+7,fill:MUTE,'font-size':19,'text-anchor':'end'},'×'+v);});
+ t.forEach((r,i)=>{const x0=L+i*bw+bw*0.12,w=bw*0.36;E(s,'rect',{x:x0,y:y(r.RR_acc),width:w,height:y(0)-y(r.RR_acc),fill:'#60a5fa',rx:3});E(s,'rect',{x:x0+w+3,y:y(r.RR_death),width:w,height:y(0)-y(r.RR_death),fill:RED,rx:3});
+  if(i%2===0)E(s,'text',{x:L+i*bw+bw/2,y:H-B+28,fill:MUTE,'font-size':18,'text-anchor':'middle'},r.band.split('~')[0]);});
+ E(s,'rect',{x:L+10,y:6,width:22,height:22,fill:'#60a5fa'});E(s,'text',{x:L+40,y:24,fill:INK,'font-size':20},'가해 사고 비');E(s,'rect',{x:L+200,y:6,width:22,height:22,fill:RED});E(s,'text',{x:L+230,y:24,fill:INK,'font-size':20},'사망자 비 (화물/승용, 통행량 대비)');})();
+</script><script>
+(function(){
+  const S=[...document.querySelectorAll('.slide')], st=document.getElementById('stage'), CAP=64; let i=0;
+  try{ const h=parseInt(location.hash.slice(1)); if(h>=1&&h<=S.length) i=h-1; }catch(e){}
+  const frames={};
+  const DEMOCSS='#map{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;border-radius:0!important;z-index:9999!important;aspect-ratio:auto!important}body{overflow:hidden!important}';
+  S.forEach((s,j)=>{ const src=s.dataset.frame; if(!src) return; const f=document.createElement('iframe'); f.className='frame'; f.src=src; f.title=s.getAttribute('aria-label')||'내장 화면'; f.setAttribute('allow','fullscreen'); document.body.appendChild(f); frames[j]=f;
+    if(src.indexOf('index.html')===0) f.addEventListener('load',()=>{ try{ const d=f.contentDocument, x=d.createElement('style'); x.textContent=DEMOCSS; d.head.appendChild(x);
+      const go=()=>{ const m=f.contentWindow.__m; if(!m){ setTimeout(go,300); return; } m.resize(); m.jumpTo({center:[127.6,36.4],zoom:6.6,pitch:40,bearing:0}); }; go(); }catch(e){} }); });
+  const nv=document.getElementById('nav'), nt=document.getElementById('notes');
+  function fit(){ const k=Math.min(innerWidth/1600, innerHeight/900), L=(innerWidth-1600*k)/2, T=(innerHeight-900*k)/2;
+    st.style.transform=`translate(-50%,-50%) scale(${k})`; st.style.transformOrigin='50% 50%';
+    Object.values(frames).forEach(f=>Object.assign(f.style,{left:L+'px',width:1600*k+'px',top:(T+CAP*k)+'px',height:(900*k-CAP*k)+'px'}));
+    nv.style.setProperty('--capTop',(T+(CAP*k-40)/2)+'px'); nv.style.setProperty('--capRight',(L+12)+'px'); }
+  function show(n){ i=Math.max(0,Math.min(S.length-1,n)); S.forEach((s,j)=>s.classList.toggle('on',j===i));
+    Object.entries(frames).forEach(([j,f])=>{ f.classList.toggle('on',+j===i); if(+j===i){ try{ f.contentWindow.__m&&f.contentWindow.__m.resize(); }catch(e){} } });
+    nv.classList.toggle('top',!!frames[i]); document.getElementById('pg').textContent=(i+1)+' / '+S.length;
+    const a=S[i].querySelector('aside.notes'); nt.innerHTML=a?a.innerHTML:''; history.replaceState(null,'','#'+(i+1)); if(!frames[i]) window.focus(); }
+  addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,select,textarea')) return;
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1);} else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1);}
+    else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+    else if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.(); }
+    else if(e.key==='n'||e.key==='N'){ nt.classList.toggle('on'); } });
+  document.getElementById('nx').onclick=()=>show(i+1); document.getElementById('pv').onclick=()=>show(i-1); document.getElementById('nb').onclick=()=>nt.classList.toggle('on');
+  addEventListener('resize',()=>{ fit(); Object.values(frames).forEach(f=>{ try{ f.contentWindow.__m&&f.contentWindow.__m.resize(); }catch(e){} }); }); fit(); show(i);
+})();
+</script></body></html>
