@@ -4,6 +4,7 @@
 
 - **보는 주소**: https://007yong.github.io/highway-truck-demo/
 - **발표 슬라이드**: https://007yong.github.io/highway-truck-demo/slides.html (방향키로 넘김, 4장에 데모가 들어 있음)
+- **발표 슬라이드 상세판(18장)**: https://007yong.github.io/highway-truck-demo/slides_detail.html (8장에 데모)
 - `index.html` — 완성본(데이터 포함). GitHub Pages가 이 파일을 보여 줍니다.
 - `소스/` — 수정용 원본 조각과 빌드 스크립트. 고치는 법은 `소스/README.md`.
 - `로컬실행/` — 인터넷 주소 없이 내 컴퓨터에서 열 때 쓰는 실행 파일(맥 `.command`, 윈도우 `.bat`). `index.html`과 같은 폴더에 두고 실행하세요.
