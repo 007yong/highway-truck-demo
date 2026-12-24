@@ -86,16 +86,22 @@ h2{font-size:54px;line-height:1.2;margin:0 0 28px;font-weight:900;letter-spacing
 #nav.top{top:var(--capTop);right:var(--capRight);bottom:auto}
 #nav span{font-size:15px;color:#9aa3ad;min-width:48px;text-align:center;background:rgba(24,27,33,.92);border-radius:8px;padding:9px 6px}
 #nav button:focus-visible{outline:2px solid var(--red)}
-#demoFrame{position:fixed;border:0;background:#000;z-index:20;visibility:hidden}
+#demoFrameOld{position:fixed;border:0;background:#000;z-index:20;visibility:hidden}
 #demoFrame.on{visibility:visible}
 @media print{
   @page{size:1600px 900px;margin:0}
   html,body{overflow:visible;background:var(--bg)}
   #stage{position:static;transform:none!important;width:1600px;height:auto}
   .slide{position:relative;visibility:visible;opacity:1;width:1600px;height:900px;break-after:page;page-break-after:always}
-  #nav,#demoFrame{display:none}
+  #nav,#demoFrameOld{display:none}
   .demo .ph img{display:block}
 }
+
+.frame{position:fixed;border:0;background:#000;z-index:20;visibility:hidden}.frame.on{visibility:visible}
+aside.notes{display:none}
+#notes{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;width:min(1100px,92vw);max-height:38vh;overflow:auto;background:rgba(15,17,21,.96);border:1px solid #3a404a;border-left:4px solid #ef4444;border-radius:10px;padding:14px 18px;font-size:16px;line-height:1.65;color:#e5e7eb;z-index:40;display:none}
+#notes.on{display:block}#notes b.t{color:#ff8a80;margin-right:8px}#notes .cue{color:#fbbf24}
+@media print{.frame,#notes{display:none!important}}
 </style>
 </head>
 <body>
@@ -106,9 +112,8 @@ h2{font-size:54px;line-height:1.2;margin:0 0 28px;font-weight:900;letter-spacing
   <h1>고속도로 화물차 운전자<br>안전 지도</h1>
   <div class="bar"></div>
   <div class="src">고속도로 사고 × 관측 날씨 × 화물차 통행량 · 2023~2025<br>한국도로공사 사고·AVC 교통량 · 기상청 ASOS · 도로교통공단 TAAS</div>
-  <div class="foot"><span>방향키 · 스페이스로 넘기기</span><span>1 / 7</span></div>
-</section>
-
+  <div class="foot"><span>방향키 · 스페이스로 넘기기</span><span>1 / 8</span></div>
+<aside class="notes"><b class="t">1. 제목 · 15초</b>안녕하십니까. <span class="cue">[소속]</span>의 <span class="cue">[이름]</span>입니다. 오늘은 고속도로를 화물차 운전자의 &#x27;작업장&#x27;으로 보고, 언제·어디서·어떤 날씨에 위험한지를 데이터로 살펴본 &#x27;고속도로 화물차 운전자 안전 지도&#x27;를 소개하겠습니다.</aside></section>
 <section class="slide v" aria-label="2 문제">
   <p class="kick">문제</p>
   <h2>고속도로는 화물차 운전자의 작업장이다</h2>
@@ -127,9 +132,8 @@ h2{font-size:54px;line-height:1.2;margin:0 0 28px;font-weight:900;letter-spacing
       <p>5분 사이 같은 지점에서 사고 3건. 기온 −2℃, 노면 결빙. 기록만 보면 "맑은 날 사고"로 남습니다.</p>
     </div>
   </div>
-  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>2 / 7</span></div>
-</section>
-
+  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>2 / 8</span></div>
+<aside class="notes"><b class="t">2. 문제 · 35초</b>2023년부터 3년 동안 고속국도 인명피해 사고 1만 5천여 건 가운데 네 건 중 한 건은 화물차가 가해 차량이었습니다. 그런데 기존 사고 통계는 건수만 셉니다. 그 시간에 차가 얼마나 다녔는지, 실제 날씨가 어땠는지는 없습니다. 오른쪽 사례를 보시면, 순천완주선에서 새벽 5분 사이 사고 세 건이 났는데 기록에는 &#x27;맑음&#x27;으로 남아 있습니다. 그런데 그 시각 가장 가까운 관측소는 눈, 시정 180미터였습니다. 자료를 합쳐야 위험이 보입니다.</aside></section>
 <section class="slide v" aria-label="3 데이터">
   <p class="kick">데이터</p>
   <h2>세 가지 자료를 시간·위치로 묶었다</h2>
@@ -141,15 +145,14 @@ h2{font-size:54px;line-height:1.2;margin:0 0 28px;font-weight:900;letter-spacing
   <div class="join"><div class="arrow">→</div>
     <div class="box"><b>지점 × 1시간 246만 칸</b>마다 "그때 그곳"의 통행량·날씨·사고를 붙임 → 사고를 <b>건수가 아니라 사고율</b>(통행량 100만 대당)로 비교<br><span style="font-size:22px;color:#fca5a5">+ 차종 비교는 도로교통공단 TAAS 고속국도 집계(가해 차종 × 시간대·날씨)</span></div>
   </div>
-  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>3 / 7</span></div>
-</section>
-
-<section class="slide demo" aria-label="4 데모">
+  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>3 / 8</span></div>
+<aside class="notes"><b class="t">3. 데이터 · 30초</b>그래서 세 가지 공공데이터를 시간과 위치로 묶었습니다. 도로공사 사고 4,458건, 기상청 관측소 97곳의 시간별 관측값, 그리고 도로공사가 15분마다 세는 차종별 교통량 213곳입니다. 지점마다 한 시간 단위로 통행량·날씨·사고를 붙여 246만 칸을 만들었고, 사고를 건수가 아니라 &#x27;차 100만 대당 사고율&#x27;로 비교했습니다. 차종 비교는 도로교통공단 TAAS 자료로 했습니다.</aside></section>
+<section class="slide demo" data-frame="index.html#map" aria-label="4 데모">
   <div class="cap"><b>데모</b><span class="st">① <i>다발 구간</i> ② <i>화물차 통행량</i> + <i>사고</i> → ▶ 재생 ③ 사고 점 클릭</span><span style="margin-left:auto;margin-right:170px;color:#6b7280;font-size:16px">데모 조작 중엔 오른쪽 ▶ 버튼으로 다음 장</span></div>
   <div class="ph"><span>데모를 불러오는 중…</span><img src="demo_shot.jpg" alt="데모 화면: 요일·시각별 화물차 통행량으로 칠한 고속도로와 그 시각 사고"></div>
-</section>
-
-<section class="slide" aria-label="5 핵심 발견">
+<aside class="notes"><b class="t">4. 데모 · 1분 30초</b>직접 보여드리겠습니다. <span class="cue">[다발 구간 클릭]</span> 붉게 빛나는 곳이 사고가 몰린 구간입니다. <span class="cue">[다발 구간 끄고, 화물차 통행량 → 사고 클릭, ▶ 재생]</span> 도로 색은 그 요일·시각의 화물차 통행량이고, 점은 그 시각에 실제로 난 사고입니다. 시간을 돌려 보면 낮에는 화물차가 많아 도로가 붉고, 새벽에는 도로가 비지만 사고는 계속 납니다. <span class="cue">[■ 정지 후 사고 점 하나 클릭]</span> 사고를 누르면 그 사고의 시각과 관측 날씨, 사망·부상 인원이 나옵니다. <span class="cue">[오른쪽 위 ▶로 다음 장]</span></aside></section>
+<section class="slide demo" data-frame="risk.html?embed=1" aria-label="위험 계산기"><div class="cap"><b>위험 계산기</b><span class="st">구간 · 요일 · 시각 · 날씨를 고르면 <i>시간대</i> × <i>날씨</i> × <i>구간</i> 배수로 위험을 계산</span><span style="margin-left:auto;margin-right:250px;color:#6b7280;font-size:16px">오른쪽 ▶ 버튼으로 다음 장</span></div><div class="ph"><span>계산기를 불러오는 중…</span><img src="risk_shot.jpg" alt="위험 계산기 화면"></div><aside class="notes"><b class="t">5. 위험 계산기 · 40초</b>이 결과로 조건을 넣으면 위험을 보여 주는 계산기도 만들었습니다. <span class="cue">[시각을 새벽 3시로]</span> 예를 들어 경부선 328km 부근, 평일 새벽 3시, 맑은 날이면 평균의 약 9배입니다. 새벽이라서 약 4배, 사고가 잦은 구간이라서 약 2배가 곱해진 값입니다. <span class="cue">[날씨 &#x27;비&#x27; 클릭]</span> 비가 오면 여기에 두 배가 더 곱해집니다. 오른쪽은 화물차 운전자 기준인데, 화물차가 낀 사고는 사망 위험이 훨씬 큽니다. 아래 막대는 같은 조건의 24시간 위험으로, 새벽이 가장 높다는 걸 한눈에 볼 수 있습니다.</aside></section>
+<section class="slide" aria-label="6 핵심 발견">
   <p class="kick">핵심 발견 · 같은 지점·같은 시각끼리 비교</p>
   <h2 style="margin-bottom:22px">화물차 운전자는 더 위험한 시간에 도로에 있다</h2>
   <div class="grid6">
@@ -160,10 +163,9 @@ h2{font-size:54px;line-height:1.2;margin:0 0 28px;font-weight:900;letter-spacing
     <div class="card hi"><span class="tag">TAAS</span><div class="num">×4.2</div><h3>화물차가 낀 사고는 사망이 4배</h3><p>통행량 대비, 승용차 가해 사고와 비교 (3.5–4.9)</p></div>
     <div class="card"><span class="tag">층화 분석</span><div class="num">×0.98</div><h3>화물차가 '많아서' 위험한 건 아니다</h3><p>단순 비교 1.9배 → 시간·구간 보정 후 차이 없음</p></div>
   </div>
-  <div class="foot"><span>층화 사고율비(Mantel–Haenszel), 95% 신뢰구간 · 지점 213곳 × 1시간, 사고 1,322건 · TAAS 고속국도 2023~2025</span><span>5 / 7</span></div>
-</section>
-
-<section class="slide v" aria-label="6 산업보건 해석">
+  <div class="foot"><span>층화 사고율비(Mantel–Haenszel), 95% 신뢰구간 · 지점 213곳 × 1시간, 사고 1,322건 · TAAS 고속국도 2023~2025</span><span>6 / 8</span></div>
+<aside class="notes"><b class="t">6. 핵심 발견 · 40초</b>분석 결과는 세 가지로 요약됩니다. 첫째, 같은 지점·같은 시각끼리 비교해도 비가 오면 사고율이 두 배입니다. 둘째, 새벽은 낮보다 3.8배 위험한데, 화물차 통행의 10%가 이 새벽에 몰려 다른 차의 두 배입니다. 그래서 화물차 한 대가 떠안는 위험은 1.5배입니다. 셋째, 화물차가 낀 사고는 사망자가 통행량 대비 승용차의 네 배입니다. 한 가지 흥미로운 점은, 화물차 &#x27;비율&#x27; 자체는 시간과 구간을 맞추면 효과가 없었다는 것입니다.</aside></section>
+<section class="slide v" aria-label="7 산업보건 해석">
   <p class="kick">산업보건 해석 · 작업장 위험성 평가</p>
   <h2>위험한 건 운전자가 아니라 근무 조건이다</h2>
   <div class="chain">
@@ -177,10 +179,9 @@ h2{font-size:54px;line-height:1.2;margin:0 0 28px;font-weight:900;letter-spacing
   </div>
   <div class="claim">화물차 비율 자체의 효과는 <span>0.98</span> —<br>위험을 만드는 건 <span>언제·어디를·어떤 날씨에</span> 달리게 되는가</div>
   <div class="claimsub">야간작업 · 작업조직(배차·납기) · 환경 유해요인의 문제이고, 피해는 다른 차의 운전자·승객(제3자)에게도 갑니다.</div>
-  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>6 / 7</span></div>
-</section>
-
-<section class="slide v" aria-label="7 시사점">
+  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>7 / 8</span></div>
+<aside class="notes"><b class="t">7. 산업보건 해석 · 35초</b>산업보건 관점에서 보면 이것은 작업장 위험성 평가입니다. 유해요인은 새벽과 악천후, 노출은 그 위험한 시간대의 운행, 심각도는 높은 치명률입니다. 결국 위험을 만드는 건 운전자 개인이 아니라 언제·어디를·어떤 날씨에 달리게 되는가, 즉 근무 조건입니다.</aside></section>
+<section class="slide v" aria-label="8 시사점">
   <p class="kick">시사점</p>
   <h2>조건을 바꾸는 대책이 먼저다</h2>
   <div class="ctl">
@@ -194,28 +195,36 @@ h2{font-size:54px;line-height:1.2;margin:0 0 28px;font-weight:900;letter-spacing
     <div><b>다음 단계 ②</b>AWS 관측소(약 550곳)로 날씨 정밀화</div>
     <div><b>다음 단계 ③</b>사업용 화물차(직업 운전자)만 따로 분석</div>
   </div>
-  <div class="foot"><span>데모 · 007yong.github.io/highway-truck-demo</span><span>7 / 7</span></div>
-</section>
+  <div class="foot"><span>데모 · 007yong.github.io/highway-truck-demo</span><span>8 / 8</span></div>
+<aside class="notes"><b class="t">8. 시사점 · 30초</b>따라서 대책도 조건을 바꾸는 쪽이 먼저입니다. 새벽 배차와 납기 관행 개선, 다발 구간과 새벽 시간대에 맞춘 휴게 공간, 2시간 운전 후 15분 휴게 준수 점검, 비·눈 예보 때 화물차 운행 경보입니다. 다음 단계로는 건별 차종 자료와 더 촘촘한 관측소 자료로 정밀도를 높이겠습니다. 감사합니다.</aside></section>
 
 </div>
-<iframe id="demoFrame" title="고속도로 화물차 운전자 안전 지도 데모" src="index.html#map" loading="eager" allow="fullscreen"></iframe>
-<div id="nav"><button id="pv" aria-label="이전 장">◀</button><span id="pg">1 / 7</span><button id="nx" aria-label="다음 장">▶</button></div>
+<div id="nav"><button id="nb" aria-label="발표자 노트 (N)" title="발표자 노트 (N)" style="width:auto;padding:0 12px;font-size:14px">노트</button><button id="pv" aria-label="이전 장">◀</button><span id="pg">1 / 8</span><button id="nx" aria-label="다음 장">▶</button></div><div id="notes" aria-live="polite"></div>
 <script>
 (function(){
-  const S=[...document.querySelectorAll('.slide')], st=document.getElementById('stage'), fr=document.getElementById('demoFrame');
-  const DEMO=3, CAP=64; let i=0;
+  const S=[...document.querySelectorAll('.slide')], st=document.getElementById('stage'), CAP=64; let i=0;
   try{ const h=parseInt(location.hash.slice(1)); if(h>=1&&h<=S.length) i=h-1; }catch(e){}
+  const frames={};
+  const DEMOCSS='#map{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;border-radius:0!important;z-index:9999!important;aspect-ratio:auto!important}body{overflow:hidden!important}';
+  S.forEach((s,j)=>{ const src=s.dataset.frame; if(!src) return; const f=document.createElement('iframe'); f.className='frame'; f.src=src; f.title=s.getAttribute('aria-label')||'내장 화면'; f.setAttribute('allow','fullscreen'); document.body.appendChild(f); frames[j]=f;
+    if(src.indexOf('index.html')===0) f.addEventListener('load',()=>{ try{ const d=f.contentDocument, x=d.createElement('style'); x.textContent=DEMOCSS; d.head.appendChild(x);
+      const go=()=>{ const m=f.contentWindow.__m; if(!m){ setTimeout(go,300); return; } m.resize(); m.jumpTo({center:[127.6,36.4],zoom:6.6,pitch:40,bearing:0}); }; go(); }catch(e){} }); });
+  const nv=document.getElementById('nav'), nt=document.getElementById('notes');
   function fit(){ const k=Math.min(innerWidth/1600, innerHeight/900), L=(innerWidth-1600*k)/2, T=(innerHeight-900*k)/2;
     st.style.transform=`translate(-50%,-50%) scale(${k})`; st.style.transformOrigin='50% 50%';
-    Object.assign(fr.style,{left:L+'px',width:1600*k+'px',top:(T+CAP*k)+'px',height:(900*k-CAP*k)+'px'});
-    const nv=document.getElementById('nav'); nv.style.setProperty('--capTop',(T+ (CAP*k-40)/2)+'px'); nv.style.setProperty('--capRight',(L+12)+'px'); }
-  function show(n){ i=Math.max(0,Math.min(S.length-1,n)); S.forEach((s,j)=>s.classList.toggle('on',j===i)); fr.classList.toggle('on',i===DEMO); document.getElementById('nav').classList.toggle('top',i===DEMO); document.getElementById('pg').textContent=(i+1)+' / '+S.length; history.replaceState(null,'','#'+(i+1)); if(i!==DEMO) window.focus(); }
-  addEventListener('keydown',e=>{ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1);} else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1);} else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1); else if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.(); } });
-  document.getElementById('nx').onclick=()=>show(i+1); document.getElementById('pv').onclick=()=>show(i-1);
-  // 데모 안 지도만 꽉 차게 (같은 주소라 스타일을 넣을 수 있음)
-  fr.addEventListener('load',()=>{ try{ const d=fr.contentDocument; const x=d.createElement('style'); x.textContent='#map{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;border-radius:0!important;z-index:9999!important;aspect-ratio:auto!important}body{overflow:hidden!important}'; d.head.appendChild(x);
-    const go=()=>{ const m=fr.contentWindow.__m; if(!m){ setTimeout(go,300); return; } m.resize(); m.jumpTo({center:[127.6,36.4],zoom:6.6,pitch:40,bearing:0}); }; go(); }catch(e){} });
-  addEventListener('resize',()=>{ fit(); try{ fr.contentWindow.__m && fr.contentWindow.__m.resize(); }catch(e){} }); fit(); show(i);
+    Object.values(frames).forEach(f=>Object.assign(f.style,{left:L+'px',width:1600*k+'px',top:(T+CAP*k)+'px',height:(900*k-CAP*k)+'px'}));
+    nv.style.setProperty('--capTop',(T+(CAP*k-40)/2)+'px'); nv.style.setProperty('--capRight',(L+12)+'px'); }
+  function show(n){ i=Math.max(0,Math.min(S.length-1,n)); S.forEach((s,j)=>s.classList.toggle('on',j===i));
+    Object.entries(frames).forEach(([j,f])=>{ f.classList.toggle('on',+j===i); if(+j===i){ try{ f.contentWindow.__m&&f.contentWindow.__m.resize(); }catch(e){} } });
+    nv.classList.toggle('top',!!frames[i]); document.getElementById('pg').textContent=(i+1)+' / '+S.length;
+    const a=S[i].querySelector('aside.notes'); nt.innerHTML=a?a.innerHTML:''; history.replaceState(null,'','#'+(i+1)); if(!frames[i]) window.focus(); }
+  addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,select,textarea')) return;
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1);} else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1);}
+    else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1);
+    else if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.(); }
+    else if(e.key==='n'||e.key==='N'){ nt.classList.toggle('on'); } });
+  document.getElementById('nx').onclick=()=>show(i+1); document.getElementById('pv').onclick=()=>show(i-1); document.getElementById('nb').onclick=()=>nt.classList.toggle('on');
+  addEventListener('resize',()=>{ fit(); Object.values(frames).forEach(f=>{ try{ f.contentWindow.__m&&f.contentWindow.__m.resize(); }catch(e){} }); }); fit(); show(i);
 })();
 </script>
 </body>
