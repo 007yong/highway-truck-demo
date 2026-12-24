@@ -1,6 +1,8 @@
 import re, json, os
 s=open('site/index.html').read()
-s=s.replace('<title>고속도로 사고 지도 데모</title>','<title>고속도로 사고 위성지도 데모</title>')
+s=s.replace('<title>고속도로 사고 지도 데모</title>','<title>고속도로 화물차 운전자 안전 지도</title>')
+s=re.sub(r'<h1 id="headline">.*?</h1>\n  <p id="sub">.*?</p>', '<p class="kick">사고 × 관측 날씨 × 화물차 통행량 · 2023~2025 · 산업보건 관점</p>\n  <h1 id="headline">고속도로 화물차 운전자 안전 지도</h1>\n  <p id="sub">한국도로공사 고속도로 사고 4,458건에 사고 시각의 기상청 관측 날씨와 도로공사 화물차 통행량을 붙였습니다. 지도 위 버튼으로 보고 싶은 것을 켜고, 오른쪽 필터로 조건을 바꾸면 지도·다발 구간·그래프가 함께 바뀝니다.</p>\n  <p class="hotline" id="hot"></p>', s, count=1, flags=re.S)
+assert 'id="hot"' in s
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 s=s.replace('<link rel="preconnect" href="https://fonts.googleapis.com">','<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">\n<link rel="preconnect" href="https://fonts.googleapis.com">')
 s=s.replace("#map{position:relative;height:min(74vh,700px);min-height:440px;background:linear-gradient(180deg,light-dark(#8fb8e6,#060b14) 0%,light-dark(#cfe2f3,#0c1626) 30%,var(--sea) 52%);",
@@ -37,7 +39,9 @@ for o_, n_ in [("&& (!st.load || r.cause === LOAD()));", "&& (!st.load || r.caus
                ("  return R.filter(r => (!st.years.length", "  return R.filter(r => (skipDate || inDate(r)) && inSev(r) && (!st.years.length"),
                ("  chipGroup($('f-year'), ['2023', '2024', '2025'], 'years');", "  chipGroup($('f-year'), ['2023', '2024', '2025'], 'years');\n  chipGroup($('f-month'), MONTHS, 'months');\n  chipGroup($('f-sev'), Object.keys(SEVF), 'sev');\n  chipGroup($('f-trf'), Object.keys(TRFF), 'trf');\n  initDaily();"),
                ("  document.querySelectorAll('#f-year .chip').forEach(b => b.setAttribute('aria-pressed', st.years.includes(b.dataset.v)));", "  document.querySelectorAll('#f-year .chip').forEach(b => b.setAttribute('aria-pressed', st.years.includes(b.dataset.v)));\n  document.querySelectorAll('#f-month .chip').forEach(b => b.setAttribute('aria-pressed', st.months.includes(b.dataset.v)));\n  document.querySelectorAll('#f-sev .chip').forEach(b => b.setAttribute('aria-pressed', st.sev.includes(b.dataset.v)));\n  document.querySelectorAll('#f-trf .chip').forEach(b => b.setAttribute('aria-pressed', st.trf.includes(b.dataset.v)));\n  $('f-d0').value = st.d0; $('f-d1').value = st.d1;"),
-               ("  drawRisks(rows);", "  drawRisks(rows); drawDaily();")]:
+               ("  drawRisks(rows);", "  drawRisks(rows); drawDaily();"),
+               ("  if (top[0]) $('headline').textContent = `${bname(top[0])}, ${top[0].n}건 — 조건에 맞는 사고가 가장 잦은 1km`;\n  else $('headline').textContent = '조건에 맞는 사고가 없습니다';",
+                "  $('hot').innerHTML = top[0] ? '지금 조건에서 사고가 가장 많은 1km 구간 · ' + top.slice(0, 3).map((b, i) => `<b>${i + 1}위</b> ${esc(bname(b))} <em>${b.n}건</em>`).join(' · ') : '지금 조건에 맞는 사고가 없습니다';")]:
     assert o_ in B, o_[:50]; B = B.replace(o_, n_, 1)
 C=cut('// ---- 내비 주행','let NAVL')
 E=cut('const reduceMo','function startDrive')

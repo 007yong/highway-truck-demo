@@ -108,6 +108,11 @@ function initMap() {
     map.addLayer({id: 'sel', type: 'line', source: 'sel', layout: {'line-join': 'round', 'line-cap': 'round'}, paint: {'line-color': '#2f7bff', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 3, 12, 5, 16, 4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.95, 15, 0.5]}});
     map.addLayer({id: 'ahead', type: 'line', source: 'ahead', layout: {'line-join': 'round', 'line-cap': 'round'}, paint: {'line-color': ['get', 'col'], 'line-width': mW(9), 'line-opacity': 0.78}});
     map.addLayer({id: 'chev', type: 'fill', source: 'chev', paint: {'fill-color': '#ffffff', 'fill-opacity': 0.92}});
+    map.addLayer({id: 'heat', type: 'heatmap', source: 'dots', maxzoom: 13, layout: {visibility: 'none'}, paint: {
+      'heatmap-weight': 1, 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 6, 0.22, 9, 0.5, 12, 1.1],
+      'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 6, 7, 9, 13, 12, 24],
+      'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,230,0,0)', 0.15, 'rgba(255,214,0,0.55)', 0.35, '#ff9f1c', 0.6, '#ff4d1c', 0.85, '#d00000', 1, '#6a0000'],
+      'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.85, 11.5, 0.7, 13, 0]}});
     map.addLayer({id: 'dots-both', type: 'circle', source: 'dots', filter: ['==', ['get', 'dd'], 3], layout: {visibility: 'none'}, paint: {
       'circle-color': '#ff8a00', 'circle-opacity': ['case', ['==', ['get', 's'], 0], 0.35, 1],
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 5.2], 10, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 7.2], 14, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 9.6], 17, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 12.6]], 'circle-pitch-alignment': 'map'}});
@@ -138,6 +143,7 @@ function initMap() {
       layout: {visibility: 'none', 'text-field': ['get', 'n'], 'text-font': TEXT, 'text-size': 13, 'text-offset': [0, -1.4], 'text-padding': 4}, paint: {...halo, 'text-halo-color': 'rgba(13,42,107,0.95)'}});
     addTrafficLayers(TEXT, halo);
     ['flow', 'avc', 'avc-t'].forEach(id => map.setLayoutProperty(id, 'visibility', 'none')); window.MWCOL = map.getPaintProperty('mw', 'line-color'); initFlowUI();
+    const zl = () => $('map').classList.toggle('zlow', map.getZoom() < 8); map.on('zoom', zl); zl();
     ready = true; tfApply(); initWx(); setImagery(); render();
     const pop = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10, className: 'tip'});
     const show = (e, html) => { map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(html).addTo(map); };
@@ -156,7 +162,7 @@ function initMap() {
   const setMode = m => { mode3d = m; $('v3d').setAttribute('aria-pressed', m); $('vtop').setAttribute('aria-pressed', !m); map.easeTo({pitch: m ? 50 : 0, bearing: m ? map.getBearing() || -10 : 0, duration: 700}); };
   $('v3d').onclick = () => setMode(true); $('vtop').onclick = () => setMode(false);
   const LAY = {vacc: ['dots', 'dots-both', 'dots-n'], vtrk: ['flow', 'avc', 'avc-t'], vstn: ['stn', 'stn-t'], vrest: ['rest', 'rest-t']};
-  $('vrank').onclick = () => { const on = $('vrank').getAttribute('aria-pressed') !== 'true'; $('vrank').setAttribute('aria-pressed', on); render(); };
+  $('vrank').onclick = () => { if (!ready) return; const on = $('vrank').getAttribute('aria-pressed') !== 'true'; $('vrank').setAttribute('aria-pressed', on); map.setLayoutProperty('heat', 'visibility', on ? 'visible' : 'none'); render(); };
   window.accOn = () => { if (!ready || $('vacc').getAttribute('aria-pressed') === 'true') return; LAY.vacc.forEach(id => map.setLayoutProperty(id, 'visibility', 'visible')); $('vacc').setAttribute('aria-pressed', true); drawLgd(); };
   const autoOn = e => { if (e.target.closest('aside, #top, #daily, .rank')) setTimeout(accOn, 0); };
   document.addEventListener('click', autoOn); document.addEventListener('change', autoOn);
@@ -183,7 +189,7 @@ function drawMap(rows, all, top) {
   marks.forEach(m => m.remove());
   const rankOn = $('vrank')?.getAttribute('aria-pressed') === 'true';
   marks = (rankOn ? top.slice(0, 5) : []).map((b, i) => {
-    const el = document.createElement('button'); el.className = 'rank'; el.textContent = (i + 1) + '위'; el.title = bname(b) + ' · ' + b.n + '건';
+    const el = document.createElement('button'); el.className = 'rank'; el.innerHTML = `<b>${i + 1}위</b><span class="t"> ${esc(bname(b))} · ${b.n}건</span>`; el.title = bname(b) + ' · ' + b.n + '건';
     el.onclick = ev => { ev.stopPropagation(); pick(b.k, true); };
     return new maplibregl.Marker({element: el, anchor: 'bottom', offset: [0, -6]}).setLngLat([b.lon, b.lat]).addTo(map);
   });
@@ -210,7 +216,7 @@ function makeIcons() {
 function drawLgd() {
   const el = $('lgd'); if (!el) return; const on = b => $(b)?.getAttribute('aria-pressed') === 'true'; const h = [];
   if (on('vacc')) h.push('<b>사고 1건 = 점 하나</b>' + ['맑음', '흐림', '비', '눈', '안개'].map(w => `<span><i style="background:${WCOL[w]}"></i>${w}</span>`).join('') + '<span class="sm">점 안쪽 색 = 사고 기록 날씨 · 테두리 = 피해</span>' + sevLgd() + (syncOn() ? '<span class="sm"><b style="display:inline">화물차 통행량과 연동 중</b>: 위에서 고른 요일·시각에 난 사고만 "사고 발생"으로 표시</span>' : '<span class="sm">확대하면 점 위에 "사고 발생"과 사망·부상 인원 표시</span>'));
-  if (on('vrank')) h.push('<b><i class="sq" style="background:#0d2a6b">1위</i>사고 다발 1km 구간 1~5위</b><span class="sm">지금 필터 조건에서 사고가 가장 많은 구간 · 누르면 그 구간으로 이동</span>');
+  if (on('vrank')) h.push('<b>사고 다발 구간</b><span class="sm"><i class="ln" style="background:linear-gradient(90deg,#ffd600,#ff9f1c,#ff4d1c,#d00000,#6a0000);width:60px"></i> 붉게 빛날수록 사고가 몰린 곳</span><span class="sm"><i class="sq" style="background:#0d2a6b">1위</i>지금 필터에서 사고가 가장 많은 1km 구간 1~5위 · 누르면 이동</span>');
   const trkOn = on('vtrk'); if ($('tfc')) { $('tfc').hidden = !trkOn; $('tfc').style.top = (document.querySelector('.mapbar').offsetHeight + 18) + 'px'; } $('map').classList.toggle('trkon', trkOn);
   if (ready && window.MWCOL) map.setPaintProperty('mw', 'line-color', trkOn ? '#8b94a3' : MWCOL);
   if (trkOn) h.push('<b>화물차 통행량 (그 요일·시각 평균, 양방향)</b>' + FLOWCUT.map((c, k) => `<span><i class="ln" style="background:${c[1]}"></i>${k ? nfmt(FLOWCUT[k - 1][0]) : 0}${c[0] < 1e8 ? '~' + nfmt(c[0]) : '+'}</span>`).join('') + '<span class="sm">대/시 · 회색 선 = 측정 지점이 없는 구간 · 흰 점 = 측정 지점(AVC)</span><span class="sm">사고 점을 누르면 그 사고의 요일·시각으로 바뀜</span>');

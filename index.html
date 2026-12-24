@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>고속도로 사고 위성지도 데모</title>
+<title>고속도로 화물차 운전자 안전 지도</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -34,8 +34,10 @@ header p{margin:10px 0 0;color:var(--mute);max-width:70ch}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header class="wrap">
-  <h1 id="headline">고속도로 사고가 가장 잦은 1km를 찾는 지도</h1>
-  <p id="sub">한국도로공사 고속도로 사고 4,458건(2023~2025)을 노선 × 이정 1km 구간으로 묶었습니다. 날씨를 하나 고르면 지도에 그 날씨가 내립니다. 필터를 바꾸면 지도·다발 구간·그래프가 함께 바뀝니다.</p>
+  <p class="kick">사고 × 관측 날씨 × 화물차 통행량 · 2023~2025 · 산업보건 관점</p>
+  <h1 id="headline">고속도로 화물차 운전자 안전 지도</h1>
+  <p id="sub">한국도로공사 고속도로 사고 4,458건에 사고 시각의 기상청 관측 날씨와 도로공사 화물차 통행량을 붙였습니다. 지도 위 버튼으로 보고 싶은 것을 켜고, 오른쪽 필터로 조건을 바꾸면 지도·다발 구간·그래프가 함께 바뀝니다.</p>
+  <p class="hotline" id="hot"></p>
   <div class="kpis" id="kpis"></div>
 </header>
 
@@ -46,7 +48,7 @@ header p{margin:10px 0 0;color:var(--mute);max-width:70ch}
 #gl{position:absolute;inset:0}
 .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:22px}
 #map.navmode .maplibregl-ctrl-bottom-right,#map.navmode .maplibregl-ctrl-bottom-left{display:none}
-.rank{min-width:34px;height:24px;border-radius:5px;border:2px solid #fff;background:#0d2a6b;font-size:12px!important;padding:0 5px!important;color:#fff;font:800 14px/1 Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.5);padding:0}
+.rank{min-width:34px;height:auto;white-space:nowrap;line-height:1.2;padding:3px 7px!important;border-radius:5px;border:2px solid #fff;background:#0d2a6b;font-size:12px!important;color:#fff;font:800 14px/1 Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.5);padding:0}
 .tip .maplibregl-popup-content{font:13px/1.4 Figtree,"Apple SD Gothic Neo",system-ui,sans-serif;border-radius:6px;padding:8px 10px;color:#111}
 .keybox{margin-top:10px;border:2px solid var(--line);border-radius:6px;padding:8px 12px;font-size:14px}
 .keybox summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
@@ -118,6 +120,13 @@ input[type=date]{width:100%;min-height:44px;font:inherit;font-size:15px;padding:
 @media(max-width:700px){.tfr input{width:90px}}
 .tfn{margin-top:5px;font-size:12.5px;color:#222}.tfn small{color:#777}.tfn .dd{color:#d11a12;font-weight:700}.tfn .jj{color:#d96a00;font-weight:700}
 .tfn b{display:inline;margin:0}
+
+.rank b{font-weight:800;margin-right:2px}
+.kick{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--mute)}
+header h1{max-width:none}
+.hotline{display:block;margin:10px 0 0;font-size:15px;color:var(--ink)}
+.hotline b{display:inline;color:#ff4d1c}.hotline em{display:inline;font-style:normal;font-weight:700}
+#map.zlow .rank .t{display:none}
 
 .mapbar{position:absolute;top:10px;left:10px;z-index:2;display:flex;flex-wrap:wrap;gap:6px}
 .mapbar button{min-height:40px;padding:6px 12px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
@@ -564,6 +573,11 @@ function initMap() {
     map.addLayer({id: 'sel', type: 'line', source: 'sel', layout: {'line-join': 'round', 'line-cap': 'round'}, paint: {'line-color': '#2f7bff', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 3, 12, 5, 16, 4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.95, 15, 0.5]}});
     map.addLayer({id: 'ahead', type: 'line', source: 'ahead', layout: {'line-join': 'round', 'line-cap': 'round'}, paint: {'line-color': ['get', 'col'], 'line-width': mW(9), 'line-opacity': 0.78}});
     map.addLayer({id: 'chev', type: 'fill', source: 'chev', paint: {'fill-color': '#ffffff', 'fill-opacity': 0.92}});
+    map.addLayer({id: 'heat', type: 'heatmap', source: 'dots', maxzoom: 13, layout: {visibility: 'none'}, paint: {
+      'heatmap-weight': 1, 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 6, 0.22, 9, 0.5, 12, 1.1],
+      'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 6, 7, 9, 13, 12, 24],
+      'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,230,0,0)', 0.15, 'rgba(255,214,0,0.55)', 0.35, '#ff9f1c', 0.6, '#ff4d1c', 0.85, '#d00000', 1, '#6a0000'],
+      'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.85, 11.5, 0.7, 13, 0]}});
     map.addLayer({id: 'dots-both', type: 'circle', source: 'dots', filter: ['==', ['get', 'dd'], 3], layout: {visibility: 'none'}, paint: {
       'circle-color': '#ff8a00', 'circle-opacity': ['case', ['==', ['get', 's'], 0], 0.35, 1],
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 5.2], 10, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 7.2], 14, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 9.6], 17, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 12.6]], 'circle-pitch-alignment': 'map'}});
@@ -594,6 +608,7 @@ function initMap() {
       layout: {visibility: 'none', 'text-field': ['get', 'n'], 'text-font': TEXT, 'text-size': 13, 'text-offset': [0, -1.4], 'text-padding': 4}, paint: {...halo, 'text-halo-color': 'rgba(13,42,107,0.95)'}});
     addTrafficLayers(TEXT, halo);
     ['flow', 'avc', 'avc-t'].forEach(id => map.setLayoutProperty(id, 'visibility', 'none')); window.MWCOL = map.getPaintProperty('mw', 'line-color'); initFlowUI();
+    const zl = () => $('map').classList.toggle('zlow', map.getZoom() < 8); map.on('zoom', zl); zl();
     ready = true; tfApply(); initWx(); setImagery(); render();
     const pop = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10, className: 'tip'});
     const show = (e, html) => { map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(html).addTo(map); };
@@ -612,7 +627,7 @@ function initMap() {
   const setMode = m => { mode3d = m; $('v3d').setAttribute('aria-pressed', m); $('vtop').setAttribute('aria-pressed', !m); map.easeTo({pitch: m ? 50 : 0, bearing: m ? map.getBearing() || -10 : 0, duration: 700}); };
   $('v3d').onclick = () => setMode(true); $('vtop').onclick = () => setMode(false);
   const LAY = {vacc: ['dots', 'dots-both', 'dots-n'], vtrk: ['flow', 'avc', 'avc-t'], vstn: ['stn', 'stn-t'], vrest: ['rest', 'rest-t']};
-  $('vrank').onclick = () => { const on = $('vrank').getAttribute('aria-pressed') !== 'true'; $('vrank').setAttribute('aria-pressed', on); render(); };
+  $('vrank').onclick = () => { if (!ready) return; const on = $('vrank').getAttribute('aria-pressed') !== 'true'; $('vrank').setAttribute('aria-pressed', on); map.setLayoutProperty('heat', 'visibility', on ? 'visible' : 'none'); render(); };
   window.accOn = () => { if (!ready || $('vacc').getAttribute('aria-pressed') === 'true') return; LAY.vacc.forEach(id => map.setLayoutProperty(id, 'visibility', 'visible')); $('vacc').setAttribute('aria-pressed', true); drawLgd(); };
   const autoOn = e => { if (e.target.closest('aside, #top, #daily, .rank')) setTimeout(accOn, 0); };
   document.addEventListener('click', autoOn); document.addEventListener('change', autoOn);
@@ -639,7 +654,7 @@ function drawMap(rows, all, top) {
   marks.forEach(m => m.remove());
   const rankOn = $('vrank')?.getAttribute('aria-pressed') === 'true';
   marks = (rankOn ? top.slice(0, 5) : []).map((b, i) => {
-    const el = document.createElement('button'); el.className = 'rank'; el.textContent = (i + 1) + '위'; el.title = bname(b) + ' · ' + b.n + '건';
+    const el = document.createElement('button'); el.className = 'rank'; el.innerHTML = `<b>${i + 1}위</b><span class="t"> ${esc(bname(b))} · ${b.n}건</span>`; el.title = bname(b) + ' · ' + b.n + '건';
     el.onclick = ev => { ev.stopPropagation(); pick(b.k, true); };
     return new maplibregl.Marker({element: el, anchor: 'bottom', offset: [0, -6]}).setLngLat([b.lon, b.lat]).addTo(map);
   });
@@ -666,7 +681,7 @@ function makeIcons() {
 function drawLgd() {
   const el = $('lgd'); if (!el) return; const on = b => $(b)?.getAttribute('aria-pressed') === 'true'; const h = [];
   if (on('vacc')) h.push('<b>사고 1건 = 점 하나</b>' + ['맑음', '흐림', '비', '눈', '안개'].map(w => `<span><i style="background:${WCOL[w]}"></i>${w}</span>`).join('') + '<span class="sm">점 안쪽 색 = 사고 기록 날씨 · 테두리 = 피해</span>' + sevLgd() + (syncOn() ? '<span class="sm"><b style="display:inline">화물차 통행량과 연동 중</b>: 위에서 고른 요일·시각에 난 사고만 "사고 발생"으로 표시</span>' : '<span class="sm">확대하면 점 위에 "사고 발생"과 사망·부상 인원 표시</span>'));
-  if (on('vrank')) h.push('<b><i class="sq" style="background:#0d2a6b">1위</i>사고 다발 1km 구간 1~5위</b><span class="sm">지금 필터 조건에서 사고가 가장 많은 구간 · 누르면 그 구간으로 이동</span>');
+  if (on('vrank')) h.push('<b>사고 다발 구간</b><span class="sm"><i class="ln" style="background:linear-gradient(90deg,#ffd600,#ff9f1c,#ff4d1c,#d00000,#6a0000);width:60px"></i> 붉게 빛날수록 사고가 몰린 곳</span><span class="sm"><i class="sq" style="background:#0d2a6b">1위</i>지금 필터에서 사고가 가장 많은 1km 구간 1~5위 · 누르면 이동</span>');
   const trkOn = on('vtrk'); if ($('tfc')) { $('tfc').hidden = !trkOn; $('tfc').style.top = (document.querySelector('.mapbar').offsetHeight + 18) + 'px'; } $('map').classList.toggle('trkon', trkOn);
   if (ready && window.MWCOL) map.setPaintProperty('mw', 'line-color', trkOn ? '#8b94a3' : MWCOL);
   if (trkOn) h.push('<b>화물차 통행량 (그 요일·시각 평균, 양방향)</b>' + FLOWCUT.map((c, k) => `<span><i class="ln" style="background:${c[1]}"></i>${k ? nfmt(FLOWCUT[k - 1][0]) : 0}${c[0] < 1e8 ? '~' + nfmt(c[0]) : '+'}</span>`).join('') + '<span class="sm">대/시 · 회색 선 = 측정 지점이 없는 구간 · 흰 점 = 측정 지점(AVC)</span><span class="sm">사고 점을 누르면 그 사고의 요일·시각으로 바뀜</span>');
@@ -1031,8 +1046,7 @@ function render() {
   const wet = rows.filter(r => r.o.rn > 0).length;
   $('kpis').innerHTML = [[fmt(rows.length), '건 사고'], [fmt(dead), '명 사망'], [fmt(inj), '명 부상'], [rows.length ? Math.round(wet / rows.length * 100) + '%' : '–', '관측상 비·눈 중 사고']]
     .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
-  if (top[0]) $('headline').textContent = `${bname(top[0])}, ${top[0].n}건 — 조건에 맞는 사고가 가장 잦은 1km`;
-  else $('headline').textContent = '조건에 맞는 사고가 없습니다';
+  $('hot').innerHTML = top[0] ? '지금 조건에서 사고가 가장 많은 1km 구간 · ' + top.slice(0, 3).map((b, i) => `<b>${i + 1}위</b> ${esc(bname(b))} <em>${b.n}건</em>`).join(' · ') : '지금 조건에 맞는 사고가 없습니다';
 
   // map
   if (!drive) drawMap(rows, all, top);

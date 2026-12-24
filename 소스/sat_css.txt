@@ -1,7 +1,7 @@
 #gl{position:absolute;inset:0}
 .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:22px}
 #map.navmode .maplibregl-ctrl-bottom-right,#map.navmode .maplibregl-ctrl-bottom-left{display:none}
-.rank{min-width:34px;height:24px;border-radius:5px;border:2px solid #fff;background:#0d2a6b;font-size:12px!important;padding:0 5px!important;color:#fff;font:800 14px/1 Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.5);padding:0}
+.rank{min-width:34px;height:auto;white-space:nowrap;line-height:1.2;padding:3px 7px!important;border-radius:5px;border:2px solid #fff;background:#0d2a6b;font-size:12px!important;color:#fff;font:800 14px/1 Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.5);padding:0}
 .tip .maplibregl-popup-content{font:13px/1.4 Figtree,"Apple SD Gothic Neo",system-ui,sans-serif;border-radius:6px;padding:8px 10px;color:#111}
 .keybox{margin-top:10px;border:2px solid var(--line);border-radius:6px;padding:8px 12px;font-size:14px}
 .keybox summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
@@ -73,3 +73,10 @@ input[type=date]{width:100%;min-height:44px;font:inherit;font-size:15px;padding:
 @media(max-width:700px){.tfr input{width:90px}}
 .tfn{margin-top:5px;font-size:12.5px;color:#222}.tfn small{color:#777}.tfn .dd{color:#d11a12;font-weight:700}.tfn .jj{color:#d96a00;font-weight:700}
 .tfn b{display:inline;margin:0}
+
+.rank b{font-weight:800;margin-right:2px}
+.kick{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--mute)}
+header h1{max-width:none}
+.hotline{display:block;margin:10px 0 0;font-size:15px;color:var(--ink)}
+.hotline b{display:inline;color:#ff4d1c}.hotline em{display:inline;font-style:normal;font-weight:700}
+#map.zlow .rank .t{display:none}
