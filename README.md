@@ -3,6 +3,7 @@
 국가과제 발표용 데모 페이지입니다. 2023–2025년 고속도로 사고를 위성지도(브이월드) 위에 표시하고, 사고 시각의 관측 날씨(기상청 ASOS)와 화물차 통행량(한국도로공사 AVC)을 함께 보여 줍니다.
 
 - **보는 주소**: https://007yong.github.io/highway-truck-demo/
+- **발표 슬라이드**: https://007yong.github.io/highway-truck-demo/slides.html (방향키로 넘김, 4장에 데모가 들어 있음)
 - `index.html` — 완성본(데이터 포함). GitHub Pages가 이 파일을 보여 줍니다.
 - `소스/` — 수정용 원본 조각과 빌드 스크립트. 고치는 법은 `소스/README.md`.
 - `로컬실행/` — 인터넷 주소 없이 내 컴퓨터에서 열 때 쓰는 실행 파일(맥 `.command`, 윈도우 `.bat`). `index.html`과 같은 폴더에 두고 실행하세요.

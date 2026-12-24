@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고속도로 화물차 운전자 안전 지도 — 발표</title>
+<style>
+:root{--bg:#0f1115;--panel:#181b21;--line:#2a2f38;--ink:#f3f4f6;--mute:#9aa3ad;--red:#ef4444;--red2:#ff6b5e;--amber:#f59e0b;--blue:#60a5fa}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+.slide{position:absolute;inset:0;background:var(--bg);padding:72px 96px;visibility:hidden;opacity:0;transition:opacity .25s;display:flex;flex-direction:column}
+.slide.on{visibility:visible;opacity:1}
+.slide.v{justify-content:center;padding-bottom:110px}
+.kick{font-size:22px;font-weight:700;color:var(--red2);letter-spacing:.02em;margin:0 0 14px}
+h1{font-size:76px;line-height:1.15;margin:0;font-weight:900;letter-spacing:-.01em}
+h2{font-size:54px;line-height:1.2;margin:0 0 28px;font-weight:900;letter-spacing:-.01em}
+.sub{font-size:28px;color:var(--mute);margin:22px 0 0;line-height:1.5}
+.foot{position:absolute;left:96px;right:96px;bottom:34px;display:flex;justify-content:space-between;font-size:17px;color:#6b7280}
+.red{color:var(--red)}
+/* 1 title */
+.title{justify-content:center}
+.title .bar{width:120px;height:8px;background:var(--red);margin:34px 0}
+.title .src{font-size:22px;color:var(--mute);line-height:1.7}
+/* 2 problem */
+.two{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;margin-top:20px}
+.bigstat{font-size:150px;font-weight:900;line-height:1;color:var(--red)}
+.bigcap{font-size:30px;line-height:1.45;margin-top:14px}
+.case{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:34px 38px}
+.case .lab{font-size:20px;color:var(--mute);margin-bottom:8px}
+.case .row{display:flex;gap:18px;align-items:stretch;margin:16px 0}
+.case .cell{flex:1;border-radius:12px;padding:22px 22px;font-size:26px;line-height:1.35}
+.case .rec{background:#1f2937}.case .obs{background:#3b1414;border:1px solid #7f1d1d}
+.case .cell b{display:block;font-size:40px;margin-top:6px}
+.case p{font-size:22px;color:var(--mute);margin:10px 0 0;line-height:1.5}
+/* 3 data */
+.flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:10px}
+.src3{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:40px 36px}
+.src3 .n{font-size:76px;font-weight:900;line-height:1}
+.src3 .t{font-size:28px;font-weight:800;margin:12px 0 8px}
+.src3 .d{font-size:23px;color:var(--mute);line-height:1.5}
+.join{margin-top:44px;display:flex;align-items:center;gap:24px}
+.join .arrow{font-size:46px;color:var(--red)}
+.join .box{flex:1;background:#2a1212;border:2px solid var(--red);border-radius:18px;padding:30px 36px;font-size:30px;line-height:1.5}
+.join .box b{color:#fff}
+/* 4 demo */
+.demo{padding:0;background:#000}
+.demo .cap{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:22px;padding:0 28px;background:#0f1115;border-bottom:1px solid var(--line);font-size:20px;z-index:2}
+.demo .cap b{font-size:24px}
+.demo .cap .st{color:var(--mute)}
+.demo .cap .st i{font-style:normal;color:#fff;background:#262b33;border-radius:6px;padding:3px 9px;margin:0 3px}
+.demo .ph{position:absolute;inset:64px 0 0 0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:26px}
+.demo .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+/* 5 findings */
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 28px;display:flex;flex-direction:column}
+.card.hi{border:3px solid var(--red);background:#1d1416}
+.card .tag{align-self:flex-start;font-size:15px;font-weight:700;color:#d1d5db;background:#2b3039;border-radius:6px;padding:2px 9px;margin-bottom:10px}
+.card .num{font-size:68px;font-weight:900;line-height:1;color:var(--red)}
+.card h3{font-size:28px;line-height:1.3;margin:12px 0 8px;font-weight:800}
+.card p{font-size:19px;line-height:1.5;color:#cbd2d9;margin:0}
+/* 6 OH */
+.chain{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr 60px 1.1fr;align-items:stretch;margin-top:6px}
+.chain .ar{display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--mute)}
+.lk{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px 28px}
+.lk .k{font-size:20px;color:var(--mute)}
+.lk .v{font-size:64px;font-weight:900;color:var(--red);margin:8px 0 6px;line-height:1}
+.lk .d{font-size:23px;line-height:1.45}
+.lk.r{background:#2a1212;border:2px solid var(--red)}
+.claim{margin-top:54px;font-size:46px;font-weight:900;line-height:1.35}
+.claim span{color:var(--red)}
+.claimsub{font-size:24px;color:var(--mute);margin-top:14px;line-height:1.5}
+/* 7 actions */
+.ctl{display:grid;grid-template-columns:250px 1fr 230px;gap:0;margin-top:4px;font-size:28px;border-top:2px solid var(--line)}
+.ctl>div{padding:24px 18px;border-bottom:1px solid var(--line);line-height:1.45}
+.ctl .h{font-weight:800}
+.ctl .e{color:var(--mute);font-size:22px}
+.ctl .lvl{display:flex;align-items:center;gap:12px}
+.ctl .lvl i{width:14px;height:14px;border-radius:50%;background:var(--red)}
+.next{margin-top:30px;display:flex;gap:18px}
+.next div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;font-size:23px;line-height:1.45}
+.next b{display:block;font-size:23px;margin-bottom:4px}
+/* nav */
+#nav{position:fixed;right:18px;bottom:14px;display:flex;gap:8px;align-items:center;z-index:30;font-family:inherit}
+#nav button{width:46px;height:40px;border-radius:9px;border:1px solid #3a404a;background:rgba(24,27,33,.92);color:#fff;font-size:18px;cursor:pointer}
+#nav.top{top:var(--capTop);right:var(--capRight);bottom:auto}
+#nav span{font-size:15px;color:#9aa3ad;min-width:48px;text-align:center;background:rgba(24,27,33,.92);border-radius:8px;padding:9px 6px}
+#nav button:focus-visible{outline:2px solid var(--red)}
+#demoFrame{position:fixed;border:0;background:#000;z-index:20;visibility:hidden}
+#demoFrame.on{visibility:visible}
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{overflow:visible;background:var(--bg)}
+  #stage{position:static;transform:none!important;width:1600px;height:auto}
+  .slide{position:relative;visibility:visible;opacity:1;width:1600px;height:900px;break-after:page;page-break-after:always}
+  #nav,#demoFrame{display:none}
+  .demo .ph img{display:block}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide title on" aria-label="1 제목">
+  <p class="kick">국가과제 발표 · 산업보건 관점</p>
+  <h1>고속도로 화물차 운전자<br>안전 지도</h1>
+  <div class="bar"></div>
+  <div class="src">고속도로 사고 × 관측 날씨 × 화물차 통행량 · 2023~2025<br>한국도로공사 사고·AVC 교통량 · 기상청 ASOS · 도로교통공단 TAAS</div>
+  <div class="foot"><span>방향키 · 스페이스로 넘기기</span><span>1 / 7</span></div>
+</section>
+
+<section class="slide v" aria-label="2 문제">
+  <p class="kick">문제</p>
+  <h2>고속도로는 화물차 운전자의 작업장이다</h2>
+  <div class="two">
+    <div>
+      <div class="bigstat">25%</div>
+      <div class="bigcap">고속국도 사고 15,554건 중<br><b>3,942건(25%)</b>이 화물차가 가해 차량<br><span style="color:var(--mute);font-size:24px">TAAS 경찰 신고 인명피해 사고, 2023~2025</span></div>
+      <p class="sub" style="font-size:25px">그런데 사고 통계는 <b style="color:#fff">건수</b>뿐입니다.<br>그 시간에 차가 얼마나 다녔는지(노출), 실제 날씨가 어땠는지가 빠져 있습니다.</p>
+    </div>
+    <div class="case">
+      <div class="lab">자료를 합쳐야 보이는 것 · 순천완주선 92km, 2025-01-06 03:45</div>
+      <div class="row">
+        <div class="cell rec">사고 기록의 날씨<b>맑음</b></div>
+        <div class="cell obs">그 시각 관측소(임실)<b>눈 · 시정 0.18km</b></div>
+      </div>
+      <p>5분 사이 같은 지점에서 사고 3건. 기온 −2℃, 노면 결빙. 기록만 보면 "맑은 날 사고"로 남습니다.</p>
+    </div>
+  </div>
+  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>2 / 7</span></div>
+</section>
+
+<section class="slide v" aria-label="3 데이터">
+  <p class="kick">데이터</p>
+  <h2>세 가지 자료를 시간·위치로 묶었다</h2>
+  <div class="flow">
+    <div class="src3"><div class="n">4,458<span style="font-size:30px">건</span></div><div class="t">고속도로 사고</div><div class="d">한국도로공사 · 2023~2025<br>날짜·시각·노선·이정·사망·부상·원인</div></div>
+    <div class="src3"><div class="n">97<span style="font-size:30px">곳</span></div><div class="t">기상청 관측소 (ASOS)</div><div class="d">1시간 단위 강수·기온·시정·지면온도<br>사고 지점에서 가장 가까운 관측소</div></div>
+    <div class="src3"><div class="n">213<span style="font-size:30px">곳</span></div><div class="t">화물차 통행량 (AVC)</div><div class="d">한국도로공사 15분·12종 차량 대수<br>같은 노선 ±10km, 1시간·양방향 합</div></div>
+  </div>
+  <div class="join"><div class="arrow">→</div>
+    <div class="box"><b>지점 × 1시간 246만 칸</b>마다 "그때 그곳"의 통행량·날씨·사고를 붙임 → 사고를 <b>건수가 아니라 사고율</b>(통행량 100만 대당)로 비교<br><span style="font-size:22px;color:#fca5a5">+ 차종 비교는 도로교통공단 TAAS 고속국도 집계(가해 차종 × 시간대·날씨)</span></div>
+  </div>
+  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>3 / 7</span></div>
+</section>
+
+<section class="slide demo" aria-label="4 데모">
+  <div class="cap"><b>데모</b><span class="st">① <i>다발 구간</i> ② <i>화물차 통행량</i> + <i>사고</i> → ▶ 재생 ③ 사고 점 클릭</span><span style="margin-left:auto;margin-right:170px;color:#6b7280;font-size:16px">데모 조작 중엔 오른쪽 ▶ 버튼으로 다음 장</span></div>
+  <div class="ph"><span>데모를 불러오는 중…</span><img src="demo_shot.jpg" alt="데모 화면: 요일·시각별 화물차 통행량으로 칠한 고속도로와 그 시각 사고"></div>
+</section>
+
+<section class="slide" aria-label="5 핵심 발견">
+  <p class="kick">핵심 발견 · 같은 지점·같은 시각끼리 비교</p>
+  <h2 style="margin-bottom:22px">화물차 운전자는 더 위험한 시간에 도로에 있다</h2>
+  <div class="grid6">
+    <div class="card"><span class="tag">도로공사 · 기상청</span><div class="num">×2.0</div><h3>비가 오면 사고율이 두 배</h3><p>비 2.0 (1.7–2.3), 눈 2.1 (1.2–3.7)</p></div>
+    <div class="card"><span class="tag">도로공사 · AVC</span><div class="num">×3.8</div><h3>새벽은 낮보다 3.8배 위험</h3><p>0~5시 vs 8~19시, 차 1대당 사고율</p></div>
+    <div class="card"><span class="tag">AVC</span><div class="num">2배</div><h3>화물차는 그 새벽에 두 배로 몰린다</h3><p>새벽 통행 비중 화물차 10.4% vs 다른 차 5.4%</p></div>
+    <div class="card hi"><span class="tag">노출 가중</span><div class="num">×1.47</div><h3>화물차 1대가 겪는 사고 위험은 1.5배</h3><p>더 위험한 시간·구간을 달리기 때문 (1.26–1.72)</p></div>
+    <div class="card hi"><span class="tag">TAAS</span><div class="num">×4.2</div><h3>화물차가 낀 사고는 사망이 4배</h3><p>통행량 대비, 승용차 가해 사고와 비교 (3.5–4.9)</p></div>
+    <div class="card"><span class="tag">층화 분석</span><div class="num">×0.98</div><h3>화물차가 '많아서' 위험한 건 아니다</h3><p>단순 비교 1.9배 → 시간·구간 보정 후 차이 없음</p></div>
+  </div>
+  <div class="foot"><span>층화 사고율비(Mantel–Haenszel), 95% 신뢰구간 · 지점 213곳 × 1시간, 사고 1,322건 · TAAS 고속국도 2023~2025</span><span>5 / 7</span></div>
+</section>
+
+<section class="slide v" aria-label="6 산업보건 해석">
+  <p class="kick">산업보건 해석 · 작업장 위험성 평가</p>
+  <h2>위험한 건 운전자가 아니라 근무 조건이다</h2>
+  <div class="chain">
+    <div class="lk"><div class="k">유해요인</div><div class="v">새벽·비</div><div class="d">새벽 ×3.8<br>비 ×2.0 · 눈 ×2.1</div></div>
+    <div class="ar">×</div>
+    <div class="lk"><div class="k">노출</div><div class="v">2배</div><div class="d">위험한 새벽에<br>다른 차보다 2배 많이 운행</div></div>
+    <div class="ar">×</div>
+    <div class="lk"><div class="k">심각도</div><div class="v">×4.2</div><div class="d">화물차가 낀 사고의<br>사망 (통행량 대비)</div></div>
+    <div class="ar">=</div>
+    <div class="lk r"><div class="k">운전자가 떠안는 위험</div><div class="v">×1.47</div><div class="d">직업 때문에 더 떠안는<br>사고 위험 (노출 가중)</div></div>
+  </div>
+  <div class="claim">화물차 비율 자체의 효과는 <span>0.98</span> —<br>위험을 만드는 건 <span>언제·어디를·어떤 날씨에</span> 달리게 되는가</div>
+  <div class="claimsub">야간작업 · 작업조직(배차·납기) · 환경 유해요인의 문제이고, 피해는 다른 차의 운전자·승객(제3자)에게도 갑니다.</div>
+  <div class="foot"><span>고속도로 화물차 운전자 안전 지도</span><span>6 / 7</span></div>
+</section>
+
+<section class="slide v" aria-label="7 시사점">
+  <p class="kick">시사점</p>
+  <h2>조건을 바꾸는 대책이 먼저다</h2>
+  <div class="ctl">
+    <div class="h lvl"><i></i>제거·대체</div><div>새벽 운행을 줄이는 배차·납기 관행 개선</div><div class="e">새벽 ×3.8 · 노출 2배</div>
+    <div class="h lvl"><i style="opacity:.8"></i>공학적</div><div>사고 다발 구간·새벽 시간대에 맞춘 졸음쉼터·휴게 공간 배치</div><div class="e">다발 구간 3.4배</div>
+    <div class="h lvl"><i style="opacity:.6"></i>관리적</div><div>2시간 운전 후 15분 휴게 준수 점검 · 비·눈 예보 때 화물차 운행 경보</div><div class="e">비 ×2.0</div>
+    <div class="h lvl"><i style="opacity:.4"></i>교육·개인</div><div>야간 운전 피로 관리 교육</div><div class="e">보조 수단</div>
+  </div>
+  <div class="next">
+    <div><b>다음 단계 ①</b>건별 차종 자료 확보 → 구간·시각 단위 차종별 사고율</div>
+    <div><b>다음 단계 ②</b>AWS 관측소(약 550곳)로 날씨 정밀화</div>
+    <div><b>다음 단계 ③</b>사업용 화물차(직업 운전자)만 따로 분석</div>
+  </div>
+  <div class="foot"><span>데모 · 007yong.github.io/highway-truck-demo</span><span>7 / 7</span></div>
+</section>
+
+</div>
+<iframe id="demoFrame" title="고속도로 화물차 운전자 안전 지도 데모" src="index.html#map" loading="eager" allow="fullscreen"></iframe>
+<div id="nav"><button id="pv" aria-label="이전 장">◀</button><span id="pg">1 / 7</span><button id="nx" aria-label="다음 장">▶</button></div>
+<script>
+(function(){
+  const S=[...document.querySelectorAll('.slide')], st=document.getElementById('stage'), fr=document.getElementById('demoFrame');
+  const DEMO=3, CAP=64; let i=0;
+  try{ const h=parseInt(location.hash.slice(1)); if(h>=1&&h<=S.length) i=h-1; }catch(e){}
+  function fit(){ const k=Math.min(innerWidth/1600, innerHeight/900), L=(innerWidth-1600*k)/2, T=(innerHeight-900*k)/2;
+    st.style.transform=`translate(-50%,-50%) scale(${k})`; st.style.transformOrigin='50% 50%';
+    Object.assign(fr.style,{left:L+'px',width:1600*k+'px',top:(T+CAP*k)+'px',height:(900*k-CAP*k)+'px'});
+    const nv=document.getElementById('nav'); nv.style.setProperty('--capTop',(T+ (CAP*k-40)/2)+'px'); nv.style.setProperty('--capRight',(L+12)+'px'); }
+  function show(n){ i=Math.max(0,Math.min(S.length-1,n)); S.forEach((s,j)=>s.classList.toggle('on',j===i)); fr.classList.toggle('on',i===DEMO); document.getElementById('nav').classList.toggle('top',i===DEMO); document.getElementById('pg').textContent=(i+1)+' / '+S.length; history.replaceState(null,'','#'+(i+1)); if(i!==DEMO) window.focus(); }
+  addEventListener('keydown',e=>{ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1);} else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1);} else if(e.key==='Home')show(0); else if(e.key==='End')show(S.length-1); else if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.(); } });
+  document.getElementById('nx').onclick=()=>show(i+1); document.getElementById('pv').onclick=()=>show(i-1);
+  // 데모 안 지도만 꽉 차게 (같은 주소라 스타일을 넣을 수 있음)
+  fr.addEventListener('load',()=>{ try{ const d=fr.contentDocument; const x=d.createElement('style'); x.textContent='#map{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;border-radius:0!important;z-index:9999!important;aspect-ratio:auto!important}body{overflow:hidden!important}'; d.head.appendChild(x);
+    const go=()=>{ const m=fr.contentWindow.__m; if(!m){ setTimeout(go,300); return; } m.resize(); m.jumpTo({center:[127.6,36.4],zoom:6.6,pitch:40,bearing:0}); }; go(); }catch(e){} });
+  addEventListener('resize',()=>{ fit(); try{ fr.contentWindow.__m && fr.contentWindow.__m.resize(); }catch(e){} }); fit(); show(i);
+})();
+</script>
+</body>
+</html>
