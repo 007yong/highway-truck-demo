@@ -115,9 +115,14 @@ function initMap() {
       'circle-color': ['get', 'col'], 'circle-opacity': ['case', ['==', ['get', 's'], 0], 0.35, 0.95],
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 2.6], 10, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 4], 14, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 6], 17, ['*', ['case', ['==', ['get', 's'], 2], 1.6, 1], 9]],
       'circle-stroke-color': ['match', ['get', 'dd'], [2, 3], '#e6261f', 1, '#ff8a00', '#ffffff'], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'dd'], [2, 3], 1.6, 1, 1.3, 0.6], 12, ['match', ['get', 'dd'], [2, 3], 2.6, 1, 2.2, 1.4]], 'circle-pitch-alignment': 'map'}});
-    map.addLayer({id: 'dots-n', type: 'symbol', source: 'dots', minzoom: 9.5, filter: ['>', ['get', 'nc'], 0],
-      layout: {visibility: 'none', 'text-field': ['to-string', ['get', 'nc']], 'text-font': TEXT, 'text-size': ['interpolate', ['linear'], ['zoom'], 9.5, 11, 14, 14], 'text-offset': [0, -1.05], 'text-anchor': 'bottom', 'text-allow-overlap': false, 'text-padding': 1},
-      paint: {'text-color': ['match', ['get', 'dd'], [2, 3], '#ff5a52', '#ffb35c'], 'text-halo-color': 'rgba(0,0,0,0.9)', 'text-halo-width': 1.6, 'text-opacity': ['case', ['==', ['get', 's'], 0], 0.35, 1]}});
+    map.addLayer({id: 'dots-n', type: 'symbol', source: 'dots', minzoom: 10,
+      layout: {visibility: 'none', 'text-field': ['format', '사고 발생', {'text-color': '#ffffff'},
+          ['case', ['any', ['>', ['get', 'dead'], 0], ['>', ['get', 'inj'], 0]], '\n', ''], {},
+          ['case', ['>', ['get', 'dead'], 0], ['concat', '사망 ', ['to-string', ['get', 'dead']]], ''], {'text-color': '#ff6b63'},
+          ['case', ['all', ['>', ['get', 'dead'], 0], ['>', ['get', 'inj'], 0]], '  ', ''], {},
+          ['case', ['>', ['get', 'inj'], 0], ['concat', '부상 ', ['to-string', ['get', 'inj']]], ''], {'text-color': '#ffb35c'}],
+        'text-font': TEXT, 'text-size': ['interpolate', ['linear'], ['zoom'], 6, 11, 14, 13.5], 'text-offset': [0, -0.9], 'text-anchor': 'bottom', 'text-line-height': 1.15, 'text-padding': 2},
+      paint: {'text-halo-color': 'rgba(0,0,0,0.92)', 'text-halo-width': 1.8, 'text-opacity': ['case', ['==', ['get', 's'], 0], 0.35, 1]}});
     makeIcons();
     map.addLayer({id: 'stn', type: 'symbol', source: 'stn', layout: {visibility: 'none', 'icon-image': 'ic-stn', 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 0.75, 14, 0.9], 'icon-allow-overlap': true, 'icon-ignore-placement': true}});
     map.addLayer({id: 'rest', type: 'symbol', source: 'rest', minzoom: 8, layout: {visibility: 'none', 'icon-image': ['case', ['==', ['get', 'k'], 1], 'ic-sleep', 'ic-rest'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.38, 12, 0.55, 15, 0.7], 'icon-allow-overlap': true}});
@@ -155,13 +160,12 @@ function initMap() {
   window.accOn = () => { if (!ready || $('vacc').getAttribute('aria-pressed') === 'true') return; LAY.vacc.forEach(id => map.setLayoutProperty(id, 'visibility', 'visible')); $('vacc').setAttribute('aria-pressed', true); drawLgd(); };
   const autoOn = e => { if (e.target.closest('aside, #top, #daily, .rank')) setTimeout(accOn, 0); };
   document.addEventListener('click', autoOn); document.addEventListener('change', autoOn);
-  Object.entries(LAY).forEach(([b, ids]) => { $(b).onclick = () => { if (!ready) return; const on = $(b).getAttribute('aria-pressed') !== 'true'; ids.forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); $(b).setAttribute('aria-pressed', on); drawLgd(); }; });
+  Object.entries(LAY).forEach(([b, ids]) => { $(b).onclick = () => { if (!ready) return; const on = $(b).getAttribute('aria-pressed') !== 'true'; ids.forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); $(b).setAttribute('aria-pressed', on); if (b === 'vtrk') setDots(); drawLgd(); }; });
   $('vfx').onclick = () => { fxOn = !fxOn; $('vfx').setAttribute('aria-pressed', fxOn); fx.set(fxKind()); };
   const EX = [1.5, 2.5, 1, 0];
   $('vex').onclick = () => { exag = EX[(EX.indexOf(exag) + 1) % EX.length]; $('vex').textContent = exag ? '지형 ×' + exag : '지형 끔'; map.setTerrain(exag ? {source: 'dem', exaggeration: exag} : null); $('nvTer').textContent = exag ? '지형 켬' : '지형 끔'; $('nvTer').setAttribute('aria-pressed', !!exag); };
   $('vsrc').onclick = () => { $('keybox').open = true; $('vkey').focus(); };
   $('vhome').onclick = () => { stopDrive(); sel = null; go(HOME()); render(); };
-  $('vdrive').onclick = () => drive ? stopDrive() : startDrive();
   $('navstop').onclick = () => stopDrive();
   $('nvTer').onclick = () => { const on = !map.getTerrain(); map.setTerrain(on ? {source: 'dem', exaggeration: exag || 1.5} : null); if (on && !exag) exag = 1.5; $('nvTer').textContent = on ? '지형 켬' : '지형 끔'; $('nvTer').setAttribute('aria-pressed', on); $('vex').textContent = on ? '지형 ×' + exag : '지형 끔'; };
   $('nvFast').onclick = () => { if (!drive) return; drive.spd = (drive.spd + 1) % SPEEDS.length; $('nvFast').textContent = '속도 ×' + SPEEDS[drive.spd][0]; };
@@ -174,7 +178,7 @@ function initMap() {
 function drawMap(rows, all, top) {
   if (!ready) return;
   const selRows = sel ? new Set((all.find(b => b.k === sel) || {rows: []}).rows) : null;
-  map.getSource('dots').setData(fc(rows.map(r => pt([r.lon, r.lat], {i: r.i, col: WCOL[r.w] || '#888888', s: selRows ? (selRows.has(r) ? 2 : 0) : 1, dd: (r.dead > 0 ? 2 : 0) + (r.inj > 0 ? 1 : 0), nc: r.dead + r.inj}))));
+  lastDots = {rows, selRows}; setDots();
   map.getSource('sel').setData(fc(!drive && st.route >= 0 && GEO.nav[st.route] ? [line(GEO.nav[st.route].p.map(q => [q[0], q[1]]))] : []));
   marks.forEach(m => m.remove());
   const rankOn = $('vrank')?.getAttribute('aria-pressed') === 'true';
@@ -205,7 +209,7 @@ function makeIcons() {
 // 켜진 레이어만 보여 주는 지도 범례
 function drawLgd() {
   const el = $('lgd'); if (!el) return; const on = b => $(b)?.getAttribute('aria-pressed') === 'true'; const h = [];
-  if (on('vacc')) h.push('<b>사고 1건 = 점 하나</b>' + ['맑음', '흐림', '비', '눈', '안개'].map(w => `<span><i style="background:${WCOL[w]}"></i>${w}</span>`).join('') + '<span class="sm">점 안쪽 색 = 사고 기록 날씨 · 테두리 = 피해</span>' + sevLgd() + '<span class="sm">점 위 숫자 = 사상자 수(사망+부상, 확대하면 보임)</span>');
+  if (on('vacc')) h.push('<b>사고 1건 = 점 하나</b>' + ['맑음', '흐림', '비', '눈', '안개'].map(w => `<span><i style="background:${WCOL[w]}"></i>${w}</span>`).join('') + '<span class="sm">점 안쪽 색 = 사고 기록 날씨 · 테두리 = 피해</span>' + sevLgd() + (syncOn() ? '<span class="sm"><b style="display:inline">화물차 통행량과 연동 중</b>: 위에서 고른 요일·시각에 난 사고만 "사고 발생"으로 표시</span>' : '<span class="sm">확대하면 점 위에 "사고 발생"과 사망·부상 인원 표시</span>'));
   if (on('vrank')) h.push('<b><i class="sq" style="background:#0d2a6b">1위</i>사고 다발 1km 구간 1~5위</b><span class="sm">지금 필터 조건에서 사고가 가장 많은 구간 · 누르면 그 구간으로 이동</span>');
   const trkOn = on('vtrk'); if ($('tfc')) { $('tfc').hidden = !trkOn; $('tfc').style.top = (document.querySelector('.mapbar').offsetHeight + 18) + 'px'; } $('map').classList.toggle('trkon', trkOn);
   if (ready && window.MWCOL) map.setPaintProperty('mw', 'line-color', trkOn ? '#8b94a3' : MWCOL);
@@ -221,4 +225,18 @@ function sevLgd() {
   const ring = (c, o) => `<i style="background:#9aa3ad;border:2.5px solid ${c}${o ? `;box-shadow:0 0 0 2.5px ${o}` : ''}"></i>`;
   return [['#e6261f', '#ff8a00', '사망+부상', 3], ['#e6261f', '', '사망만', 2], ['#ff8a00', '', '부상만', 1], ['#ffffff', '', '사상자 없음', 0]]
     .map(([c, o, t, k]) => `<span class="sm">${ring(c, o)}${t} <em>${n(k).toLocaleString()}건</em></span>`).join('');
+}
+
+// 사고 점: 화물차 통행량을 켜면 고른 요일·시각에 난 사고만
+let lastDots = {rows: [], selRows: null};
+const accWd = r => r.wd ?? (r.wd = (new Date(r.date + 'T00:00:00Z').getUTCDay() + 6) % 7);
+const syncOn = () => $('vtrk')?.getAttribute('aria-pressed') === 'true';
+function setDots() {
+  if (!ready) return;
+  const {rows, selRows} = lastDots, sy = syncOn();
+  const rs = sy ? rows.filter(r => accWd(r) === tf.wd && r.hour === tf.h) : rows;
+  map.getSource('dots').setData(fc(rs.map(r => pt([r.lon, r.lat], {i: r.i, col: WCOL[r.w] || '#888888', s: selRows ? (selRows.has(r) ? 2 : 0) : 1, dd: (r.dead > 0 ? 2 : 0) + (r.inj > 0 ? 1 : 0), dead: r.dead, inj: r.inj}))));
+  map.setLayerZoomRange('dots-n', sy ? 0 : 10, 24);
+  const d = rs.reduce((a, r) => a + r.dead, 0), j = rs.reduce((a, r) => a + r.inj, 0);
+  if ($('tfN')) $('tfN').innerHTML = `이 요일·시각에 난 사고 <b>${rs.length}건</b>${d ? ` · <span class="dd">사망 ${d}</span>` : ''}${j ? ` · <span class="jj">부상 ${j}</span>` : ''} <small>(2023~2025, 지금 필터 기준)</small>`;
 }

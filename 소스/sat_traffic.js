@@ -78,6 +78,7 @@ function tfApply() {
   if (!ready) return;
   map.getSource('flow')?.setData(flowData());
   map.getSource('avc')?.setData(fc(FLOW.ids.map((id, si) => pt(FLOW.ll[si], {si, v: fv(si), lab: fv(si) < 0 ? '측정 없음' : `화물 ${nfmt(fv(si))}/시`}))));
+  setDots(); drawLgd();
   $('tfH').value = tf.h; $('tfHo').textContent = String(tf.h).padStart(2, '0') + '시'; $('tfWd').value = tf.wd;
 }
 window.tfSet = (wd, h) => { tf.wd = wd; tf.h = h; tfApply(); };

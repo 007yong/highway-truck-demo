@@ -71,3 +71,5 @@ input[type=date]{width:100%;min-height:44px;font:inherit;font-size:15px;padding:
 #map.navmode .tfc{display:none}
 .lgd i.ln{width:18px;height:6px;border-radius:3px;border:0}
 @media(max-width:700px){.tfr input{width:90px}}
+.tfn{margin-top:5px;font-size:12.5px;color:#222}.tfn small{color:#777}.tfn .dd{color:#d11a12;font-weight:700}.tfn .jj{color:#d96a00;font-weight:700}
+.tfn b{display:inline;margin:0}
