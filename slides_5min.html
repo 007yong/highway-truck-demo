@@ -212,8 +212,50 @@ html,body {font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans CJK KR","No
 .linked-method{grid-template-rows:206px}
 .linked-method>div .method-arrow{color:#93c5fd;font-weight:800;font-size:25px;line-height:1;margin:5px 0 1px 49px}
 </style>
+<style id="research-positioning-slide">
+.motivation{display:grid;grid-template-columns:1.12fr 1fr;gap:25px;align-items:center;background:#181b21;border:1px solid #303641;border-radius:12px;padding:16px 22px;margin:0 0 19px}
+.motivation-main b{display:block;font-size:26px;color:#f1f5f9;line-height:1.33;word-break:keep-all}
+.motivation-main span{display:block;font-size:20px;line-height:1.4;color:#cbd5e1;margin-top:5px;word-break:keep-all}
+.motivation-policy{border-left:1px solid #374151;padding-left:22px;font-size:19px;line-height:1.62;color:#d1d5db;word-break:keep-all}
+.motivation-policy strong{font-weight:800;color:#fca5a5;margin-right:7px}
+.positioning{display:grid;grid-template-columns:1fr 1.05fr;gap:22px}
+.position-panel{min-width:0;border:1px solid #2a2f38;border-top:4px solid #60a5fa;border-radius:13px;background:#181b21;padding:18px 25px 20px}
+.research-position{border-top-color:#4ade80;background:#15231e}
+.position-panel h3{font-size:29px;line-height:1.3;font-weight:850;color:#93c5fd;margin:0 0 12px}
+.research-position h3{color:#86efac}
+.position-item{padding:12px 0;border-top:1px solid #303641}
+.position-item:last-child{padding-bottom:0}
+.position-item b{display:block;color:#f1f5f9;font-size:23px;line-height:1.34;margin-bottom:4px;word-break:keep-all}
+.position-item span{display:block;color:#d1d5db;font-size:20px;line-height:1.4;word-break:keep-all}
+.positioning-msg{margin-top:20px;font-size:26px}
+.positioning-source{font-size:16.5px;margin-top:11px;line-height:1.4}
+.positioning-source a{color:#aebfd0;text-decoration:underline;text-underline-offset:3px}
+</style>
 </head><body><div id="stage"><section class="slide title on" aria-label="1 제목"><h1>화물차 운전자의 산업재해 예방을 위한<br>고속도로 운행위험 분석</h1><div class="bar"></div><p class="sub">공공데이터 기반 위험지도 구축 및 운행위험 평가 도구 개발</p><div class="src">2023~2025년 고속도로 사고, 차종별 교통량 및 기상관측 자료<br>한국도로공사 · 기상청 · 도로교통공단</div><div class="foot"><span>방향키 · 스페이스로 넘기기 · F 전체 화면 · N 발표자 노트</span><span>1 / 9</span></div><aside class="notes"><b class="t">1. 연구 제목 · 0:00–0:10</b>안녕하십니까. <span class="cue">[소속]</span> <span class="cue">[이름]</span>입니다. 화물차 운전자의 산업재해 예방을 위한 고속도로 운행위험 분석 결과를 보고드리겠습니다.</aside></section>
-<section class="slide v" aria-label="2 연구 배경"><p class="kick">연구 배경 및 목적</p><h2>화물운송 종사자 보호 확대와 위험관리의 필요성</h2><div style="display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:stretch"><div class="pbox"><p class="panel-title">화물차주 보호 제도의 변화</p><div class="timeline"><div class="yr">2021</div><div>일부 품목 운송 화물차주 대상<br><b>산업안전보건법상 보호 확대</b></div><div class="yr">2023</div><div>노무제공자 산재보험 전속성 요건 폐지<br><b>일반화물차주 적용 범위 확대</b></div><div class="yr">2026</div><div>건설현장 등 화물차주 보호 범위 및<br>노무수령인의 <b>안전보건교육 의무 확대</b> 추진<br><span style="font-size:.82em;opacity:.75">(7월 입법예고 · 현재 공포 전)</span></div></div></div><div class="pbox"><p class="panel-title">고속국도 인명피해 사고 현황</p><div class="stat-pair"><div><b>25%</b><span>인명피해 사고 중<br>화물차 가해 사고</span></div><div><b>52%</b><span>사망자 중 화물·특수차<br>가해 사고 사망자</span></div></div><p style="margin:0;font-size:24px;line-height:1.5">사고 발생 건수뿐 아니라 교통량과 운행환경을 함께 고려한 <b>위험평가 정보</b>가 필요</p></div></div><div class="msg">연구 목적: 운행환경별 사고위험을 정량화하여 <b>산업재해 예방 및 안전보건관리</b>의 근거 마련</div><p class="body-note">제도 출처: 산업안전보건법 시행령 개정 이력, 고용노동부 공고 제2026-345호(2026.7.6. 입법예고, 2026.12. 기준 공포 전) / 사고 현황: 기존 TAAS 집계</p><div class="foot"><span>화물차 운전자의 산업재해 예방을 위한 운행위험 분석</span><span>2 / 9</span></div><aside class="notes"><b class="t">2. 연구 배경 및 목적 · 0:10–0:45</b>화물차주는 업무 수행 중 도로라는 이동 작업환경의 위험에 노출됩니다. 산재보험 보호가 확대됐고, 2026년 7월에는 산업안전보건법상 보호 범위와 안전보건교육 의무를 넓히는 개정안이 입법예고되어 현재 공포 절차를 밟고 있습니다. 이에 교육과 예방관리를 어디에 집중할지 판단할 수 있도록, 사고 건수에 교통량과 기상조건을 연계해 운행위험을 평가했습니다. <span class="cue">[참고: 25%와 52%는 차종 범위가 다름. 2026.12. 기준 공포 전 — 발표 당일 국가법령정보센터에서 공포 여부 재확인]</span></aside></section>
+<section class="slide v" aria-label="2 연구 배경 및 차별성">
+<p class="kick">연구 배경 및 목적</p>
+<h2>화물운송 종사자의 업무상 운행위험 평가 필요성</h2>
+<div class="motivation">
+  <div class="motivation-main"><b>화물차 운전자에게 도로는 곧 작업환경</b><span>화물운송 종사자 보호가 넓어지면서 운행환경에 대한 예방관리 필요</span></div>
+  <div class="motivation-policy"><strong>2023</strong> 일반 화물차주 산재보험 적용<br><strong>2026</strong> 산안법 보호 범위·안전보건교육 의무 확대 추진<br><span style="display:inline-block;margin-left:58px;font-size:.85em;opacity:.75">(7월 입법예고 · 현재 공포 전)</span></div>
+</div>
+<div class="positioning">
+  <div class="position-panel existing-position">
+    <h3>기존 교통안전 서비스</h3>
+    <div class="position-item"><b>도로교통공단 TAAS</b><span>교통사고 지도 및 위험도로 예보</span></div>
+    <div class="position-item"><b>기상청 날씨마루</b><span>기상·교통량 기반 고속도로 구간별 사고위험도</span></div>
+    <div class="position-item"><b>한국교통안전공단 eTAS</b><span>운행기록 기반 위험운전행동 분석</span></div>
+  </div>
+  <div class="position-panel research-position">
+    <h3>본 연구의 접근</h3>
+    <div class="position-item"><b>화물차 운행환경의 위험 노출 평가</b><span>시간대·구간·기상별 상대위험 정량화</span></div>
+    <div class="position-item"><b>운행계획별 위험 수준 비교</b><span>경로·출발시간에 따른 운행위험 평가</span></div>
+    <div class="position-item"><b>산업안전보건 관점의 사전 예방관리</b><span>배차·휴게계획과 안전보건교육에 활용</span></div>
+  </div>
+</div>
+<div class="msg positioning-msg">연구 목적: 업무 중 운행환경의 위험을 평가해 <b>화물운송 종사자의 산업재해 예방 지원</b></div>
+<p class="body-note positioning-source">제도: 산업안전보건법 시행령 개정 이력, 고용노동부 공고 제2026-345호(2026.7.6. 입법예고, 2026.12. 기준 공포 전) / 서비스: <a href="https://taas.koroad.or.kr/web/shp/sbm/initRiskRoadFrcstSys.do?menuId=WEB_KMP_TAI_AFS" target="_blank" rel="noopener">TAAS</a>, <a href="https://bd.kma.go.kr/kma2020/fs/trafficInfo.do" target="_blank" rel="noopener">기상청 날씨마루</a>, <a href="https://main.kotsa.or.kr/portal/contents.do?menuCode=01040400" target="_blank" rel="noopener">TS eTAS</a></p>
+<div class="foot"><span>화물차 운전자의 산업재해 예방을 위한 운행위험 분석</span><span>2 / 9</span></div><aside class="notes"><b class="t">2. 연구 배경 및 목적 · 0:10–0:45</b>화물차 운전자에게 도로는 곧 작업환경입니다. 2023년부터 일반 화물차주에게 산재보험이 적용됐고, 2026년 7월에는 산업안전보건법상 보호 범위와 안전보건교육 의무를 넓히는 개정안이 입법예고되어 현재 공포 절차를 밟고 있습니다. 도로 위험정보는 이미 TAAS와 기상청 날씨마루가, 위험운전행동 분석은 eTAS가 제공하고 있습니다. 본 연구는 여기에 업무로 운행하는 화물차 운전자의 위험 노출이라는 관점을 더해 시간대·구간·기상별 상대위험을 정량화하고, 경로와 출발시간에 따라 위험을 비교해 배차·휴게계획과 안전보건교육에 활용할 수 있도록 했습니다. <span class="cue">[참고: 기존 서비스보다 낫다거나 최초라는 주장이 아님. 2026년 개정안은 12월 기준 공포 전 — 발표 당일 국가법령정보센터에서 공포 여부 재확인]</span></aside></section>
 <section class="slide v" aria-label="3 자료 및 분석방법">
 <p class="kick">자료 및 분석방법</p>
 <h2>공공데이터 연계 및 운행위험 평가</h2>
@@ -243,7 +285,7 @@ html,body {font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans CJK KR","No
   <div><b>사고지도 구축 및 운행환경 분석</b>
     <p><strong>전체 4,458건</strong> : 사고 분포 및 지도 시각화</p>
     <p class="method-arrow" aria-label="다음 분석 단계">↓</p>
-    <p><strong>연계 분석</strong> : 교통량·기상 기반 사고율 분석</p>
+    <p><strong>연계 분석 1,322건</strong> : 교통량·기상 기반 사고율 분석</p>
     <p class="method-sub">분석 단위: AVC 지점 × 1시간</p>
   </div>
   <div><b>위험 지표</b>
