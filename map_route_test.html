@@ -20,12 +20,12 @@ button,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="route-risk">
-.rkp{position:absolute;top:62px;left:10px;z-index:5;width:min(340px,calc(100% - 20px));max-height:calc(100% - 90px);overflow:auto;background:rgb(255 255 255/.985);color:#111;border-radius:12px;box-shadow:0 10px 28px rgb(0 0 0/.4);font:13.5px/1.45 Figtree,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.rkp{position:absolute;top:62px;right:10px;z-index:5;width:min(340px,calc(100% - 20px));max-height:calc(100% - 90px);overflow:auto;background:rgb(255 255 255/.985);color:#111;border-radius:12px;box-shadow:0 10px 28px rgb(0 0 0/.4);font:13.5px/1.45 Figtree,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 .rkp[hidden]{display:none}
 .rkh{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;border-bottom:1px solid #e5e7eb;position:sticky;top:0;background:inherit;border-radius:12px 12px 0 0}
-.rkh b{font-size:15px;font-weight:800}.rkh span{color:#6b7280;font-size:12px}
+.rkh b{font-size:15px;font-weight:800;white-space:nowrap}.rkh span{color:#6b7280;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkh span b{font-size:13px}
 .rkh button{margin-left:auto;min-width:32px;min-height:32px;border:1.5px solid #d1d5db;border-radius:6px;background:#fff;font-size:18px;font-weight:800;cursor:pointer;line-height:1}
-.rkp.min .rkb{display:none}.rkp.min .rkh{border-bottom:0}
+.rkp.min{width:auto;max-width:calc(100% - 20px)}.rkp.min .rkb{display:none}.rkp.min .rkh{border-bottom:0}
 .rkb{padding:10px 12px 12px}.rkb.dim>*:not(.rkod):not(.rkpre):not(.rkrow):not(input):not(.rkwx):not(.rkerr){opacity:.3}
 .rkod{display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
 .rkod input,.rkrow select{min-height:38px;border:1.5px solid #c9ced6;border-radius:7px;padding:4px 9px;font:inherit;font-weight:700;background:#fff;color:#111;min-width:0}
@@ -44,6 +44,7 @@ button,select{font:inherit;color:inherit}
 #rkDep{display:block;width:100%;height:auto}
 .rkr{margin:2px 0 0;padding-left:20px}.rkr li{margin:1px 0}.rkr small{color:#6b7280}
 .rkleg{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:10px;font-size:12px;color:#374151}.rkleg i{display:inline-block;width:16px;height:6px;border-radius:3px;margin-left:4px}.rkleg span{color:#6b7280}
+.rkhint{margin:10px 0 2px;padding:10px;border-radius:8px;background:#f3f4f6;color:#374151;font-weight:600}.rkhint[hidden],#rkOut[hidden]{display:none}
 .rkerr{color:#b91c1c;font-weight:700;margin:6px 0 0}.rkerr:empty{display:none}
 .rkmk{font:700 12px/1.2 Figtree,"Apple SD Gothic Neo",system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .rkmk.od{background:#fff;color:#111;border:2px solid #0b0f16;border-radius:7px;padding:4px 8px;box-shadow:0 2px 8px rgb(0 0 0/.45)}
@@ -1356,7 +1357,7 @@ const D={"R0":0.2918,"fh":{"0":[3.019,4.008,4.572,4.188,2.965,1.633,1.064,0.925,
 const WD = ['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
 const CL = Math.cos(36.5*Math.PI/180), km = (a,b) => Math.hypot((a[0]-b[0])*CL*111.32, (a[1]-b[1])*110.57);
 const PL = {}; G.P.forEach(p => PL[p[0]] = p);
-const st = {o:'서울', d:'부산', wd:(new Date().getDay()+6)%7, h:2, wx:'맑음', vh:'trk', rest:true};
+const st = {o:'', d:'', wd:(new Date().getDay()+6)%7, h:2, wx:'맑음', vh:'trk', rest:true};
 const wxf = w => w==='맑음' ? 1 : D.wx[w][0];
 const fx = v => '×' + (v>=10 ? v.toFixed(0) : v.toFixed(v<1 ? 2 : 1));
 const level = m => m<0.75 ? ['낮음','#22c55e'] : m<1.5 ? ['보통','#facc15'] : m<3 ? ['높음','#f97316'] : ['매우 높음','#ef4444'];
@@ -1401,14 +1402,16 @@ const $ = id => document.getElementById(id);
 const host = document.getElementById('map');
 const wrap = document.createElement('div');
 wrap.innerHTML = `<div class="rkp" id="rkp" role="region" aria-label="경로 위험 평가">
- <div class="rkh"><b>경로 위험 평가</b><span>출발 전 확인</span><button id="rkX" aria-label="패널 접기">–</button></div>
+ <div class="rkh"><b>경로 위험 평가</b><span id="rkSm">출발 전 확인</span><button id="rkX" aria-label="패널 접기">–</button></div>
  <div class="rkb" id="rkb">
-  <div class="rkod"><input id="rkO" list="rkL" aria-label="출발지" autocomplete="off"><button id="rkSw" aria-label="출발·도착 바꾸기">⇄</button><input id="rkD" list="rkL" aria-label="도착지" autocomplete="off"></div>
+  <div class="rkod"><input id="rkO" list="rkL" aria-label="출발지" placeholder="출발지 (예: 서울)" autocomplete="off"><button id="rkSw" aria-label="출발·도착 바꾸기">⇄</button><input id="rkD" list="rkL" aria-label="도착지" placeholder="도착지 (예: 부산)" autocomplete="off"></div>
   <datalist id="rkL"></datalist>
   <div class="rkpre" id="rkPre"></div>
   <div class="rkrow"><select id="rkWd" aria-label="요일"></select><label class="rkh2">출발 <output id="rkHo"></output></label></div>
   <input type="range" id="rkH" min="0" max="23" step="1" aria-label="출발 시각">
   <div class="rkwx" id="rkWx"></div>
+  <p class="rkhint" id="rkHint">출발지와 도착지를 입력하면 지도에 경로와 구간별 위험이 표시됩니다.</p>
+  <div id="rkOut" hidden>
   <div class="rkres"><b id="rkM"></b><span id="rkLv"></span></div>
   <p class="rkvs" id="rkVs"></p>
   <p class="rksum" id="rkSum"></p>
@@ -1418,6 +1421,7 @@ wrap.innerHTML = `<div class="rkp" id="rkp" role="region" aria-label="경로 위
   <p class="rkbest" id="rkBest"></p>
   <div id="rkRest"></div>
   <div class="rkleg"><i style="background:#22c55e"></i>낮음 <i style="background:#facc15"></i>보통 <i style="background:#f97316"></i>높음 <i style="background:#ef4444"></i>매우 높음 <span>· 전체 평균 대비</span></div>
+  </div>
   <p class="rkerr" id="rkErr"></p>
  </div></div>`;
 host.appendChild(wrap.firstChild);
@@ -1459,7 +1463,7 @@ function setRoute(P, S, W, fit) {
   if (fit) {
     const xs = P.segs.flatMap(s => [s.a[0], s.b[0]]).concat([P.o[3], P.d[3]]), ys = P.segs.flatMap(s => [s.a[1], s.b[1]]).concat([P.o[4], P.d[4]]);
     const panel = ($('rkp').hidden || $('rkp').classList.contains('min')) ? 20 : $('rkp').offsetWidth + 20;
-    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {padding:{top:90, bottom:60, left: panel + 30, right:60}, pitch:0, bearing:0, duration:900, maxZoom:10});
+    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {padding:{top:90, bottom:60, right: panel + 30, left: ($('tfc') && !$('tfc').hidden ? $('tfc').offsetWidth + 30 : 60)}, pitch:0, bearing:0, duration:900, maxZoom:10});
   }
 }
 function clearRoute() {
@@ -1479,11 +1483,14 @@ function drawDep(P, cur) {
 }
 function render() {
   $('rkHo').textContent = String(st.h).padStart(2,'0') + '시'; $('rkO').value = st.o; $('rkD').value = st.d;
+  if (!st.o || !st.d) { $('rkSm').textContent = '출발 전 확인'; clearRoute(); lastOD = ''; $('rkOut').hidden = true; $('rkHint').hidden = false; $('rkErr').textContent = ''; return; }
+  $('rkHint').hidden = true;
   const P = plan();
-  if (!P || P.short) { clearRoute(); $('rkb').classList.add('dim'); $('rkErr').textContent = P && P.short ? '두 곳이 너무 가까워 지나는 고속도로 구간이 거의 없습니다.' : !PL[st.o] || !PL[st.d] ? `"${!PL[st.o] ? st.o : st.d}"을(를) 찾지 못했습니다. 도시나 IC 이름을 다시 쳐 보세요 (예: 원주, 판교).` : '두 곳을 잇는 고속도로 경로를 찾지 못했습니다.'; return; }
-  $('rkb').classList.remove('dim'); $('rkErr').textContent = '';
+  if (!P || P.short) { clearRoute(); lastOD = ''; $('rkOut').hidden = true; $('rkErr').textContent = P && P.short ? '두 곳이 너무 가까워 지나는 고속도로 구간이 거의 없습니다.' : !PL[st.o] || !PL[st.d] ? `"${!PL[st.o] ? st.o : st.d}"을(를) 찾지 못했습니다. 도시나 IC 이름을 다시 쳐 보세요 (예: 원주, 판교).` : '두 곳을 잇는 고속도로 경로를 찾지 못했습니다.'; return; }
+  $('rkOut').hidden = false; $('rkErr').textContent = '';
   const S = sim(P, st.h), m = S.avg, [lv, col] = level(m), W = worst(S.run);
   $('rkM').textContent = fx(m); $('rkM').style.color = col;
+  $('rkSm').innerHTML = `${P.o[0].replace(/시$/,'')}→${P.d[0].replace(/시$/,'')} ${String(st.h).padStart(2,'0')}시 <b style="color:${col}">${fx(m)}</b>`;
   $('rkLv').textContent = '위험 ' + lv; $('rkLv').style.background = col; $('rkLv').style.color = m<1.5 ? '#111' : '#fff';
   $('rkVs').innerHTML = `고속도로 전체 평균(차 100만 대당 사고 ${D.R0.toFixed(2)}건)보다 <b>${m>=1 ? fx(m).slice(1)+'배 높음' : Math.round((1-m)*100)+'% 낮음'}</b>`;
   $('rkSum').innerHTML = `${P.o[0]} → ${P.d[0]} · 고속도로 <b>${Math.round(P.hw)}km</b> · 약 <b>${hm(S.t)}</b>${S.rests.length ? ` (휴게 ${S.rests.length}회)` : ''} · 도착 ${clock(st.wd, st.h+S.t)}`;
@@ -1493,23 +1500,26 @@ function render() {
   drawDep(P, m);
   const od = st.o + '|' + st.d; setRoute(P, S, W, od !== lastOD); lastOD = od;
 }
-const setOD = () => { st.o = resolve($('rkO').value); st.d = resolve($('rkD').value); render(); };
-['rkO','rkD'].forEach(id => { $(id).addEventListener('change', setOD); $(id).addEventListener('keydown', e => { if (e.key==='Enter') setOD(); }); });
+const setOD = () => { st.o = resolve($('rkO').value.trim()); st.d = resolve($('rkD').value.trim()); render(); };
+['rkO','rkD'].forEach(id => { $(id).addEventListener('change', setOD); $(id).addEventListener('input', () => { if (!$(id).value.trim()) setOD(); }); $(id).addEventListener('keydown', e => { if (e.key==='Enter') setOD(); }); });
 $('rkSw').onclick = () => { [st.o, st.d] = [st.d, st.o]; render(); };
 $('rkPre').querySelectorAll('button').forEach(b => b.onclick = () => { [st.o, st.d] = PRE[+b.dataset.i]; render(); });
 $('rkWd').onchange = e => { st.wd = +e.target.value; render(); };
 $('rkH').oninput = e => { st.h = +e.target.value; render(); };
 $('rkWx').querySelectorAll('button').forEach(b => b.onclick = () => { st.wx = b.dataset.v; $('rkWx').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b)); render(); });
-$('rkX').onclick = () => { const p = $('rkp'); p.classList.toggle('min'); $('rkX').textContent = p.classList.contains('min') ? '+' : '–'; $('rkX').setAttribute('aria-label', p.classList.contains('min') ? '패널 펴기' : '패널 접기'); };
+function setMin(v) { const p = $('rkp'); p.classList.toggle('min', v); $('rkX').textContent = v ? '+' : '–'; $('rkX').setAttribute('aria-label', v ? '패널 펴기' : '패널 접기'); }
+$('rkX').onclick = () => { $('rkp').dataset.user = '1'; setMin(!$('rkp').classList.contains('min')); };
 const vb = $('vroute');
-if (vb) vb.onclick = () => { const on = vb.getAttribute('aria-pressed') !== 'true'; vb.setAttribute('aria-pressed', on); $('rkp').hidden = !on; ['rk-line','rk-case','rk-acc','rk-worst'].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); markers.forEach(m => m.getElement().style.display = on ? '' : 'none'); if (on) { lastOD = ''; render(); } };
+if (vb) vb.onclick = () => { const on = vb.getAttribute('aria-pressed') !== 'true'; vb.setAttribute('aria-pressed', on); $('rkp').hidden = !on; ['rk-line','rk-case','rk-acc','rk-worst'].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); markers.forEach(m => m.getElement().style.display = on ? '' : 'none'); if (on) { lastOD = ''; render(); } place(); };
 const q = new URLSearchParams(location.search);
 if (q.get('o') && PL[resolve(q.get('o'))]) st.o = resolve(q.get('o'));
 if (q.get('d') && PL[resolve(q.get('d'))]) st.d = resolve(q.get('d'));
 if (q.get('h')) st.h = Math.max(0, Math.min(23, +q.get('h') || 0));
 $('rkWd').value = st.wd; $('rkH').value = st.h;
-const place = () => { const bar = host.querySelector('.mapbar'); if (bar) $('rkp').style.top = (bar.offsetTop + bar.offsetHeight + 8) + 'px'; };
-place(); addEventListener('resize', place); new ResizeObserver(place).observe(host);
+const place = () => { const bar = host.querySelector('.mapbar'), rk = $('rkp'), wxp = $('wxp'), tfc = $('tfc'); const top = bar ? bar.offsetTop + bar.offsetHeight + 8 : 62; rk.style.top = top + 'px'; rk.style.maxHeight = Math.max(160, host.clientHeight - top - 180) + 'px';
+  if (wxp) { wxp.style.top = top + 'px'; wxp.style.right = (!rk.hidden ? rk.offsetWidth + 20 : 10) + 'px'; }
+  const tfOn = tfc && !tfc.hidden; if (tfOn && !rk.hidden && host.clientWidth < (tfc.offsetWidth + rk.offsetWidth + 40) && !rk.classList.contains('min') && !rk.dataset.user) setMin(true); };
+place(); addEventListener('resize', place); new ResizeObserver(place).observe(host); const mo = new MutationObserver(() => { place(); if (st.o && st.d) { lastOD = ''; render(); } }); ['tfc','wxp'].forEach(id => $(id) && mo.observe($(id), {attributes:true, attributeFilter:['hidden']}));
 render();
 if (!map.isStyleLoaded()) map.once('load', () => { lastOD = ''; render(); });
 map.on('styledata', () => { if (map.isStyleLoaded() && !map.getLayer('rk-line')) { ensureLayers(); lastOD = ''; render(); } });
