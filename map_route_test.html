@@ -53,6 +53,12 @@ button,select{font:inherit;color:inherit}
 .rkmk.worst{background:rgb(11 15 22/.88);color:#fff;border:2px solid #fff;border-radius:7px;padding:4px 8px;transform:translateY(-14px)}
 #map.navmode .rkp,#map.navmode .rkmk{display:none}
 @media(max-width:600px){.rkp{top:auto;bottom:10px;max-height:55%}}
+.pmin{min-width:30px;height:30px;border:1.5px solid #d1d5db!important;border-radius:6px;background:#fff!important;color:#111!important;font-size:17px!important;font-weight:800;cursor:pointer;line-height:1;padding:0!important}
+.tfc>b{padding-right:40px}#map .tfc>.pmin{position:absolute;top:6px;right:6px}
+#map .tfc.pm .tfr,#map .tfc.pm .tfd,#map .tfc.pm .tfn{display:none}.tfc.pm>b{margin:0}
+#map .wxp.pm .wxm,#map .wxp.pm .wxleg,#map .wxp.pm .wxa{display:none}
+#map .lgd{pointer-events:auto;padding-right:44px}#map .lgd>.pmin{position:absolute;top:6px;right:6px}
+#map .lgd.pm>:not(.pmin){display:none}#map .lgd.pm{padding:8px 44px 8px 11px;min-height:30px}#map .lgd.pm::before{content:'범례';font-weight:800;font-size:13px;line-height:30px}
 .tfd .tfstep{min-width:28px;height:28px;border:1px solid #bbb!important;border-radius:5px;background:#fff!important;color:#111!important;font-size:12px!important;padding:0!important}
 </style>
 </head>
@@ -236,7 +242,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:2px sol
     <div id="map" role="img" aria-label="전국 고속도로 사고 다발 구간 3D 위성지도">
       <div id="gl"></div>
       <div class="lgd" id="lgd" aria-live="polite"></div>
-      <div class="tfc" id="tfc" hidden><b>화물차 통행량 시각</b><div class="tfr"><select id="tfWd" aria-label="요일"></select><input type="range" id="tfH" min="0" max="23" step="1" aria-label="시각"><output id="tfHo">00시</output><button id="tfPlay" aria-label="시간 흐름 재생">▶</button></div><div class="tfd"><label for="tfD">날씨 날짜</label><button id="tfDp" class="tfstep" aria-label="하루 전">◀</button><input type="date" id="tfD" min="2023-01-01" max="2025-12-31" aria-label="전국 날씨를 볼 날짜"><button id="tfDn" class="tfstep" aria-label="하루 뒤">▶</button><button id="tfDx" aria-label="날짜 지우기" title="날짜 지우기">✕</button></div><div class="tfn" id="tfN"></div></div>
+      <div class="tfc" id="tfc" hidden><b>화물차 통행량 시각</b><button class="pmin" aria-label="패널 접기">–</button><div class="tfr"><select id="tfWd" aria-label="요일"></select><input type="range" id="tfH" min="0" max="23" step="1" aria-label="시각"><output id="tfHo">00시</output><button id="tfPlay" aria-label="시간 흐름 재생">▶</button></div><div class="tfd"><label for="tfD">날씨 날짜</label><button id="tfDp" class="tfstep" aria-label="하루 전">◀</button><input type="date" id="tfD" min="2023-01-01" max="2025-12-31" aria-label="전국 날씨를 볼 날짜"><button id="tfDn" class="tfstep" aria-label="하루 뒤">▶</button><button id="tfDx" aria-label="날짜 지우기" title="날짜 지우기">✕</button></div><div class="tfn" id="tfN"></div></div>
       <canvas id="fx" aria-hidden="true"></canvas>
       <div class="mapbar"><button id="vroute" aria-pressed="true" style="background:#ef4444;color:#fff;border-color:#ef4444">경로 위험</button><button id="v3d" aria-pressed="true">3D</button><button id="vtop" aria-pressed="false">평면</button><button id="vfx" aria-pressed="true">날씨 효과</button><button id="vex">지형 ×1.5</button><button id="vacc" aria-pressed="false">사고</button><button id="vrank" aria-pressed="false">다발 구간</button><button id="vtrk" aria-pressed="false">화물차 통행량</button><button id="vstn" aria-pressed="false">관측소</button><button id="vrest" aria-pressed="false">휴게소·쉼터</button><button id="vwx">전국 날씨</button><button id="vsrc">영상 키 넣기</button><button id="vhome">전국 보기</button></div>
       <div class="nv" id="nav" hidden>
@@ -246,7 +252,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:2px sol
         <div class="nv-bottom"><div class="nv-time" id="nvTime"></div><div class="nv-ctl"><button id="nvTer" aria-pressed="true">지형 켬</button><button id="nvFast">속도 ×5</button><button id="navstop">안내 종료</button></div></div>
       </div>
       <div class="wx" id="wx"></div>
-      <div class="wxp" id="wxp" hidden><div class="wxh"><span>전국 날씨 <small>기상청 ASOS</small></span><b id="wxT"></b><button id="wxPrev" aria-label="이전 사고 시각">◀</button><button id="wxNext" aria-label="다음 사고 시각">▶</button><button id="wxClose" aria-label="닫기">✕</button></div><div class="wxm"><button data-m="rain">강수</button><button data-m="temp">기온</button><button data-m="vis">시정</button><button data-m="off">색 끔</button><button id="wxIcon" aria-pressed="true">아이콘</button></div><div class="wxleg" id="wxLeg"></div><div class="wxa" id="wxA"></div></div>
+      <div class="wxp" id="wxp" hidden><div class="wxh"><span>전국 날씨 <small>기상청 ASOS</small></span><b id="wxT"></b><button id="wxPrev" aria-label="이전 사고 시각">◀</button><button id="wxNext" aria-label="다음 사고 시각">▶</button><button class="pmin" aria-label="패널 접기">–</button><button id="wxClose" aria-label="닫기">✕</button></div><div class="wxm"><button data-m="rain">강수</button><button data-m="temp">기온</button><button data-m="vis">시정</button><button data-m="off">색 끔</button><button id="wxIcon" aria-pressed="true">아이콘</button></div><div class="wxleg" id="wxLeg"></div><div class="wxa" id="wxA"></div></div>
       <div class="nokey" id="nokey" hidden><b>위성영상을 켜려면 브이월드 인증키가 필요합니다</b>지도 아래 칸에 키를 넣고 적용을 누르세요.</div>
       <div class="hint" id="hint">지형 높이 1.5배 · 드래그 이동, 오른쪽 드래그(두 손가락)로 회전·기울이기 · 점에 올리면 사고 정보</div>
     </div>
@@ -1354,6 +1360,16 @@ function drawDrive(p, brg) {
 addEventListener('claude:export', e => e.detail.setRows('#top', cur.top.map((b, i) => ({순위: i + 1, 구간: bname(b), 사고건수: b.n, 사망: b.rows.reduce((s, r) => s + r.dead, 0), 위도: b.lat.toFixed(5), 경도: b.lon.toFixed(5)}))));
 boot();
 }
+</script>
+<script>
+// 지도 위 패널 접기(–/+): 화물차 통행량 시각, 전국 날씨, 범례
+(function(){
+  const set = (p, b, v) => { p.classList.toggle('pm', v); b.textContent = v ? '+' : '–'; b.setAttribute('aria-label', v ? '패널 펴기' : '패널 접기'); };
+  document.addEventListener('click', e => { const b = e.target.closest('.pmin'); if (!b) return; const p = b.closest('.tfc,.wxp,.lgd'); if (!p) return; e.stopPropagation(); set(p, b, !p.classList.contains('pm')); dispatchEvent(new Event('resize')); }, true);
+  const lgd = document.getElementById('lgd'); if (!lgd) return;
+  const ensure = () => { if (!lgd.childElementCount || lgd.querySelector(':scope>.pmin')) return; const b = document.createElement('button'); b.className = 'pmin'; lgd.prepend(b); set(lgd, b, lgd.classList.contains('pm')); };
+  new MutationObserver(ensure).observe(lgd, {childList: true}); ensure();
+})();
 </script>
 <script>
 (function wait(){ if (!window.__m || !window.maplibregl) { setTimeout(wait, 150); return; }
