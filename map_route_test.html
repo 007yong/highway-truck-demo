@@ -53,6 +53,7 @@ button,select{font:inherit;color:inherit}
 .rkmk.worst{background:rgb(11 15 22/.88);color:#fff;border:2px solid #fff;border-radius:7px;padding:4px 8px;transform:translateY(-14px)}
 #map.navmode .rkp,#map.navmode .rkmk{display:none}
 @media(max-width:600px){.rkp{top:auto;bottom:10px;max-height:55%}}
+.tfd .tfstep{min-width:28px;height:28px;border:1px solid #bbb!important;border-radius:5px;background:#fff!important;color:#111!important;font-size:12px!important;padding:0!important}
 </style>
 </head>
 <body>
@@ -235,7 +236,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:2px sol
     <div id="map" role="img" aria-label="전국 고속도로 사고 다발 구간 3D 위성지도">
       <div id="gl"></div>
       <div class="lgd" id="lgd" aria-live="polite"></div>
-      <div class="tfc" id="tfc" hidden><b>화물차 통행량 시각</b><div class="tfr"><select id="tfWd" aria-label="요일"></select><input type="range" id="tfH" min="0" max="23" step="1" aria-label="시각"><output id="tfHo">00시</output><button id="tfPlay" aria-label="시간 흐름 재생">▶</button></div><div class="tfd"><label for="tfD">날씨 날짜</label><input type="date" id="tfD" min="2023-01-01" max="2025-12-31" aria-label="전국 날씨를 볼 날짜"><button id="tfDx" aria-label="날짜 지우기" title="날짜 지우기">✕</button></div><div class="tfn" id="tfN"></div></div>
+      <div class="tfc" id="tfc" hidden><b>화물차 통행량 시각</b><div class="tfr"><select id="tfWd" aria-label="요일"></select><input type="range" id="tfH" min="0" max="23" step="1" aria-label="시각"><output id="tfHo">00시</output><button id="tfPlay" aria-label="시간 흐름 재생">▶</button></div><div class="tfd"><label for="tfD">날씨 날짜</label><button id="tfDp" class="tfstep" aria-label="하루 전">◀</button><input type="date" id="tfD" min="2023-01-01" max="2025-12-31" aria-label="전국 날씨를 볼 날짜"><button id="tfDn" class="tfstep" aria-label="하루 뒤">▶</button><button id="tfDx" aria-label="날짜 지우기" title="날짜 지우기">✕</button></div><div class="tfn" id="tfN"></div></div>
       <canvas id="fx" aria-hidden="true"></canvas>
       <div class="mapbar"><button id="vroute" aria-pressed="true" style="background:#ef4444;color:#fff;border-color:#ef4444">경로 위험</button><button id="v3d" aria-pressed="true">3D</button><button id="vtop" aria-pressed="false">평면</button><button id="vfx" aria-pressed="true">날씨 효과</button><button id="vex">지형 ×1.5</button><button id="vacc" aria-pressed="false">사고</button><button id="vrank" aria-pressed="false">다발 구간</button><button id="vtrk" aria-pressed="false">화물차 통행량</button><button id="vstn" aria-pressed="false">관측소</button><button id="vrest" aria-pressed="false">휴게소·쉼터</button><button id="vwx">전국 날씨</button><button id="vsrc">영상 키 넣기</button><button id="vhome">전국 보기</button></div>
       <div class="nv" id="nav" hidden>
@@ -543,6 +544,8 @@ function initFlowUI() {
   $('tfWd').onchange = e => { const n = +e.target.value; if (tf.date) tf.date = dAdd(tf.date, n - tf.wd); tf.wd = n; tfApply(); };
   $('tfD').onchange = e => { const v = e.target.value; tf.date = v || null; if (v) tf.wd = dWd(v); tfApply(); if (v && wx.i == null) wxShowKey(tfKey(), null, true); };
   $('tfDx').onclick = () => { tf.date = null; tfApply(); };
+  const tfStep = n => { if (!tf.date) { let d = '2025-12-31'; while (dWd(d) !== tf.wd) d = dAdd(d, -1); tf.date = d; } else { const d = dAdd(tf.date, n); if (d < '2023-01-01' || d > '2025-12-31') return; tf.date = d; } tf.wd = dWd(tf.date); tfApply(); };
+  $('tfDp').onclick = () => tfStep(-1); $('tfDn').onclick = () => tfStep(1);
   $('tfH').oninput = e => { tf.h = +e.target.value; tfApply(); };
   $('tfPlay').onclick = () => {
     if (tf.play) { clearInterval(tf.play); tf.play = null; $('tfPlay').textContent = '▶'; $('tfPlay').setAttribute('aria-label', '시간 흐름 재생'); return; }
@@ -793,11 +796,14 @@ const syncOn = () => $('vtrk')?.getAttribute('aria-pressed') === 'true';
 function setDots() {
   if (!ready) return;
   const {rows, selRows} = lastDots, sy = syncOn();
-  const rs = sy ? rows.filter(r => accWd(r) === tf.wd && r.hour === tf.h) : rows;
+  const byDate = sy && tf.date, rs = !sy ? rows : byDate ? rows.filter(r => r.date === tf.date && r.hour === tf.h) : rows.filter(r => accWd(r) === tf.wd && r.hour === tf.h);
+  const dayN = byDate ? rows.filter(r => r.date === tf.date).length : 0;
   map.getSource('dots').setData(fc(rs.map(r => pt([r.lon, r.lat], {i: r.i, col: WCOL[r.w] || '#888888', s: selRows ? (selRows.has(r) ? 2 : 0) : 1, dd: (r.dead > 0 ? 2 : 0) + (r.inj > 0 ? 1 : 0), dead: r.dead, inj: r.inj}))));
   map.setLayerZoomRange('dots-n', sy ? 0 : 10, 24);
   const d = rs.reduce((a, r) => a + r.dead, 0), j = rs.reduce((a, r) => a + r.inj, 0);
-  if ($('tfN')) $('tfN').innerHTML = `이 요일·시각에 난 사고 <b>${rs.length}건</b>${d ? ` · <span class="dd">사망 ${d}</span>` : ''}${j ? ` · <span class="jj">부상 ${j}</span>` : ''} <small>(2023~2025, 지금 필터 기준)</small>`;
+  if ($('tfN')) $('tfN').innerHTML = byDate
+    ? `${tf.date.replace(/-/g, '.')}(${WDN[tf.wd]}) ${String(tf.h).padStart(2, '0')}시에 난 사고 <b>${rs.length}건</b>${d ? ` · <span class="dd">사망 ${d}</span>` : ''}${j ? ` · <span class="jj">부상 ${j}</span>` : ''} <small>(이 날 하루 ${dayN}건, 지금 필터 기준)</small>`
+    : `이 요일·시각에 난 사고 <b>${rs.length}건</b>${d ? ` · <span class="dd">사망 ${d}</span>` : ''}${j ? ` · <span class="jj">부상 ${j}</span>` : ''} <small>(2023~2025, 지금 필터 기준)</small>`;
 }
 
 // ---- 날짜·피해 구분
